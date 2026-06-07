@@ -37,7 +37,7 @@ export function BrowsePrompt() {
     <EmptyState
       icon={Sparkles}
       title="Explore the collection"
-      description="Use the filters above to search cars or packs & sets in the catalog."
+      description="Click Search to browse the full catalog, or narrow results with the filters above."
     />
   );
 }

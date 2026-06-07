@@ -119,12 +119,18 @@ export function HomePage() {
     delete next[key];
     setFilters(next);
     if (submitted) {
-      setSubmitted(Object.keys(next).length > 0);
       runSearch(1, next);
     }
   };
 
   const clearAllFilters = () => {
+    setFilters({});
+    if (submitted) {
+      runSearch(1, {});
+    }
+  };
+
+  const clearResults = () => {
     setFilters({});
     setSubmitted(false);
     setResults(null);
@@ -160,13 +166,13 @@ export function HomePage() {
               <CardSkeleton key={i} />
             ))}
           </div>
-        ) : (
+        ) : featured.length > 0 ? (
           <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible md:grid-cols-5">
             {featured.map((car) => (
               <CarCard key={car.id} car={car} />
             ))}
           </div>
-        )}
+        ) : null}
       </section>
 
       <section className="space-y-6">
@@ -361,7 +367,16 @@ export function HomePage() {
               </Badge>
             ))}
             <Button type="button" variant="ghost" size="sm" onClick={clearAllFilters}>
-              Clear all
+              Clear filters
+            </Button>
+          </div>
+        )}
+
+        {submitted && activeFilterEntries.length === 0 && (
+          <div className="flex items-center gap-2">
+            <Badge variant="secondary">Full catalog</Badge>
+            <Button type="button" variant="ghost" size="sm" onClick={clearResults}>
+              Clear
             </Button>
           </div>
         )}

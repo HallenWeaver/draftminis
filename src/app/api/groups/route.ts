@@ -15,20 +15,6 @@ const groupSchema = z.object({
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
-  const hasFilter = ["group_type", "diecast_brand", "name", "release_year"].some(
-    (k) => searchParams.has(k) && searchParams.get(k),
-  );
-
-  if (!hasFilter) {
-    return jsonOk({
-      items: [],
-      total: 0,
-      page: 1,
-      totalPages: 0,
-      message: "Apply at least one filter",
-    });
-  }
-
   const { page, limit, offset } = parsePagination(searchParams);
   const { items, total } = await listGroupsPaginated(
     searchParams,

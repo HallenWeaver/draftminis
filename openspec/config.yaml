@@ -10,7 +10,7 @@ context: |
   Collection groups: pack, bundle, theme_set — searchable groupings of cars (many-to-many).
   Public: read-only browse; featured 10 random (7-day cookie); filters + paginated results.
   Admin: Google OAuth + ADMIN_EMAIL allowlist; full CRUD; StorageAdapter for photos.
-  Phase 1 local-first; Phase 2 deploy to Vercel + Turso + blob storage (future change).
+  Phase 1 local-first; deployed on Fly.io (SQLite + volume). Phase 2 optional: Turso + blob storage.
   Visual identity: dark-first (black bg, white text), purple accent #4B006E; light mode toggle.
 
 # Per-artifact rules (optional)
