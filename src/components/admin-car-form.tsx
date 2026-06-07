@@ -1,0 +1,198 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Field } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+export interface CarFormData {
+  id?: number;
+  diecastBrand: string;
+  make: string;
+  model: string;
+  bodyType?: string | null;
+  color?: string | null;
+  productSeries?: string | null;
+  releaseYear?: number | null;
+  acquiredYear?: number | null;
+  scale?: string | null;
+  castingName?: string | null;
+  notes?: string | null;
+}
+
+const BODY_TYPES = [
+  "Coupe",
+  "Sedan",
+  "SUV",
+  "Truck",
+  "Van",
+  "Convertible",
+  "Other",
+];
+
+export function AdminCarForm({
+  initial,
+  bodyTypes = BODY_TYPES,
+}: {
+  initial?: CarFormData;
+  bodyTypes?: string[];
+}) {
+  const router = useRouter();
+  const [form, setForm] = useState<CarFormData>(
+    initial ?? {
+      diecastBrand: "",
+      make: "",
+      model: "",
+    },
+  );
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setError("");
+    const url = initial?.id ? `/api/cars/${initial.id}` : "/api/cars";
+    const method = initial?.id ? "PATCH" : "POST";
+    const res = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...form,
+        releaseYear: form.releaseYear ? Number(form.releaseYear) : null,
+        acquiredYear: form.acquiredYear ? Number(form.acquiredYear) : null,
+      }),
+    });
+    setSaving(false);
+    if (!res.ok) {
+      const data = await res.json();
+      setError(data.error ?? "Save failed");
+      return;
+    }
+    const data = await res.json();
+    const carId = data.id ?? initial?.id;
+    router.push(carId ? `/admin/cars/${carId}` : "/admin/cars");
+    router.refresh();
+  };
+
+  return (
+    <Card className="max-w-xl">
+      <CardHeader>
+        <CardTitle>{initial?.id ? "Edit car" : "Add car"}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={submit} className="grid gap-4">
+          <Field label="Diecast brand">
+            <Input
+              value={form.diecastBrand}
+              onChange={(e) => setForm({ ...form, diecastBrand: e.target.value })}
+              required
+            />
+          </Field>
+          <Field label="Make">
+            <Input
+              value={form.make}
+              onChange={(e) => setForm({ ...form, make: e.target.value })}
+              required
+            />
+          </Field>
+          <Field label="Model">
+            <Input
+              value={form.model}
+              onChange={(e) => setForm({ ...form, model: e.target.value })}
+              required
+            />
+          </Field>
+          <Field label="Product series">
+            <Input
+              value={form.productSeries ?? ""}
+              onChange={(e) =>
+                setForm({ ...form, productSeries: e.target.value || null })
+              }
+            />
+          </Field>
+          <Field label="Color">
+            <Input
+              value={form.color ?? ""}
+              onChange={(e) =>
+                setForm({ ...form, color: e.target.value || null })
+              }
+            />
+          </Field>
+          <Field label="Body type">
+            <Select
+              value={form.bodyType ?? ""}
+              onChange={(e) =>
+                setForm({ ...form, bodyType: e.target.value || null })
+              }
+            >
+              <option value="">—</option>
+              {bodyTypes.map((o) => (
+                <option key={o} value={o}>
+                  {o}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Release year">
+            <Input
+              type="number"
+              value={form.releaseYear ?? ""}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  releaseYear: e.target.value ? Number(e.target.value) : null,
+                })
+              }
+            />
+          </Field>
+          <Field label="In collection since">
+            <Input
+              type="number"
+              value={form.acquiredYear ?? ""}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  acquiredYear: e.target.value ? Number(e.target.value) : null,
+                })
+              }
+            />
+          </Field>
+          <Field label="Scale">
+            <Input
+              value={form.scale ?? ""}
+              onChange={(e) =>
+                setForm({ ...form, scale: e.target.value || null })
+              }
+            />
+          </Field>
+          <Field label="Casting name">
+            <Input
+              value={form.castingName ?? ""}
+              onChange={(e) =>
+                setForm({ ...form, castingName: e.target.value || null })
+              }
+            />
+          </Field>
+          <Field label="Notes">
+            <Textarea
+              rows={3}
+              value={form.notes ?? ""}
+              onChange={(e) =>
+                setForm({ ...form, notes: e.target.value || null })
+              }
+            />
+          </Field>
+          {error && <p className="text-sm text-red-500">{error}</p>}
+          <Button type="submit" disabled={saving}>
+            {saving ? "Saving…" : "Save"}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}

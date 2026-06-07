@@ -1,0 +1,74 @@
+import { auth } from "@/lib/auth";
+import { redirect, notFound } from "next/navigation";
+import { eq } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { cars } from "@/lib/db/schema";
+import { AdminCarForm } from "@/components/admin-car-form";
+import { AdminPhotoUpload } from "@/components/admin-photo-upload";
+import { getCarWithPhotos } from "@/lib/cars";
+import { DeleteCarButton } from "@/components/delete-car-button";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const car = await db.query.cars.findFirst({
+    where: eq(cars.id, parseInt(id, 10)),
+  });
+  return { title: car ? `Edit ${car.make} ${car.model}` : "Edit car" };
+}
+
+export default async function EditCarPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const session = await auth();
+  if (!session?.user) redirect("/admin/login");
+  const { id } = await params;
+  const carId = parseInt(id, 10);
+  const car = await getCarWithPhotos(carId);
+  if (!car) notFound();
+
+  return (
+    <div className="space-y-8">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">
+          Edit {car.make} {car.model}
+        </h1>
+        <DeleteCarButton carId={carId} />
+      </div>
+      <AdminCarForm
+        initial={{
+          id: car.id,
+          diecastBrand: car.diecastBrand,
+          make: car.make,
+          model: car.model,
+          bodyType: car.bodyType,
+          color: car.color,
+          productSeries: car.productSeries,
+          releaseYear: car.releaseYear,
+          acquiredYear: car.acquiredYear,
+          scale: car.scale,
+          castingName: car.castingName,
+          notes: car.notes,
+        }}
+      />
+      <section>
+        <h2 className="mb-4 font-semibold">Photos</h2>
+        <AdminPhotoUpload
+          entity="cars"
+          entityId={carId}
+          photos={car.photos.map((p) => ({
+            id: p.id,
+            url: p.url,
+            thumbnailUrl: p.thumbnailUrl,
+            sortOrder: p.sortOrder,
+          }))}
+        />
+      </section>
+    </div>
+  );
+}

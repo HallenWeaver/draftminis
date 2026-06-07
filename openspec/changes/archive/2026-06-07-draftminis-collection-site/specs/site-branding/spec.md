@@ -1,0 +1,70 @@
+## ADDED Requirements
+
+### Requirement: Site displays DraftMinis brand
+
+The system SHALL display **DraftMinis** as the site name in the browser title, header, and admin UI.
+
+#### Scenario: Public page title
+
+- **WHEN** a visitor loads any public page
+- **THEN** the browser tab title includes "DraftMinis"
+
+### Requirement: Social links in header and footer
+
+The system SHALL display links to the configured Instagram and YouTube URLs in both the site header and footer. Links MUST open in a new tab with `rel="noopener noreferrer"`.
+
+#### Scenario: Visitor clicks Instagram link
+
+- **WHEN** a visitor clicks the Instagram link in the header
+- **THEN** the browser navigates to `https://www.instagram.com/draftminis/` in a new tab
+
+#### Scenario: Visitor clicks YouTube link
+
+- **WHEN** a visitor clicks the YouTube link in the footer
+- **THEN** the browser navigates to `https://www.youtube.com/@DraftMinis` in a new tab
+
+### Requirement: Social URLs are centrally configured
+
+The system SHALL read Instagram and YouTube URLs from environment or site configuration so they can be updated in one place.
+
+#### Scenario: Configuration change
+
+- **WHEN** the `INSTAGRAM_URL` environment variable is updated
+- **THEN** all header and footer Instagram links reflect the new URL without code changes in multiple files
+
+### Requirement: Dark theme is the default visual identity
+
+The system SHALL use a **dark theme by default** with black as the primary background/surface color, white for primary text and contrast, and purple `#4B006E` as the accent color (links, focus rings, primary buttons, active states, and key highlights). The aesthetic SHOULD complement the owner's black-and-white social presence while adding purple as personal flair.
+
+#### Scenario: First visit without theme preference
+
+- **WHEN** a visitor loads the site for the first time without a stored theme preference
+- **THEN** the UI renders in dark mode with black backgrounds, white text, and purple accents
+
+#### Scenario: Accent color applied to interactive elements
+
+- **WHEN** a visitor focuses a filter control or hovers a primary action button
+- **THEN** the accent styling uses purple `#4B006E` (or an accessible tint/shade derived from it for hover states)
+
+### Requirement: Light mode is available as an alternative
+
+The system SHALL provide a **light mode** alternative and a visible theme toggle (e.g. in the header). The light theme MUST preserve DraftMinis identity by using white/off-white backgrounds, dark text, and the same purple `#4B006E` accent.
+
+#### Scenario: Visitor switches to light mode
+
+- **WHEN** a visitor activates the theme toggle to light mode
+- **THEN** the UI re-renders with light surfaces and dark text while retaining purple accents on interactive elements
+
+#### Scenario: Theme preference persists
+
+- **WHEN** a visitor selects light or dark mode
+- **THEN** the system persists the preference (e.g. `localStorage` or class on `html`) so subsequent page loads use the same theme
+
+### Requirement: Theme applies site-wide
+
+Dark and light themes MUST apply consistently across public pages and admin UI, including forms, cards, modals, and navigation.
+
+#### Scenario: Admin page respects theme
+
+- **WHEN** an authenticated admin views the dashboard in light mode
+- **THEN** admin tables, forms, and buttons use the same light theme tokens as the public site

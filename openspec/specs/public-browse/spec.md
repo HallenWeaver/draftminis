@@ -1,0 +1,199 @@
+# public-browse Specification
+
+## Purpose
+TBD - created by archiving change draftminis-collection-site. Update Purpose after archive.
+## Requirements
+### Requirement: Featured random cars with cookie stability
+
+The system SHALL expose `GET /api/featured` returning 10 randomly selected cars. On first visit, the system MUST set a `featured_car_ids` cookie with a 7-day expiry. On subsequent visits with a valid cookie, the system MUST return cars matching those IDs (excluding deleted entries).
+
+#### Scenario: First visit receives new featured set
+
+- **WHEN** a visitor requests featured cars without an existing cookie
+- **THEN** the system selects 10 random cars, sets the cookie, and returns them
+
+#### Scenario: Return visit uses cookie
+
+- **WHEN** a visitor requests featured cars with a valid `featured_car_ids` cookie
+- **THEN** the system returns the same cars (minus any that were deleted)
+
+#### Scenario: Visitor shuffles featured cars
+
+- **WHEN** a visitor requests featured cars with `refresh=1` or activates a shuffle control
+- **THEN** the system selects 10 new random cars, replaces the cookie, and returns them
+
+### Requirement: Filtered search with AND composition
+
+The system SHALL support public `GET /api/cars` with optional filters: `diecast_brand`, `make`, `model`, `body_type`, `color`, `release_year`, `acquired_year`, and `product_series`. Multiple filters MUST combine with AND logic.
+
+#### Scenario: Single filter applied
+
+- **WHEN** a visitor requests cars with `diecast_brand=Hot Wheels`
+- **THEN** the system returns only cars matching that diecast brand
+
+#### Scenario: Multiple filters applied
+
+- **WHEN** a visitor requests cars with `make=Toyota` and `body_type=Coupe`
+- **THEN** the system returns only cars matching both conditions
+
+#### Scenario: Visitor filters by product series
+
+- **WHEN** a visitor requests cars with `product_series=J-Imports`
+- **THEN** the system returns only cars whose product_series matches, including standalone cars not in any collection group
+
+#### Scenario: Visitor filters by color
+
+- **WHEN** a visitor requests cars with `color=Red`
+- **THEN** the system returns only cars whose color matches exactly
+
+### Requirement: Visitors can browse and search collection groups
+
+The system SHALL support public `GET /api/groups` with optional filters: `group_type` (`pack`, `bundle`, `theme_set`), `diecast_brand`, `name` (partial match), and `release_year`. Results MUST be paginated. The system SHALL provide `GET /api/groups/[id]` showing group metadata, optional photos, and member cars.
+
+#### Scenario: Visitor searches for packs
+
+- **WHEN** a visitor requests groups with `group_type=pack`
+- **THEN** the system returns only pack-type collection groups, paginated
+
+#### Scenario: Visitor views group detail
+
+- **WHEN** a visitor navigates to a collection group detail page
+- **THEN** the system displays the group name, type, diecast_brand, release_year, photos, and a list of member cars with links to car detail pages
+
+### Requirement: Browse mode separates cars and groups
+
+The public UI MUST allow visitors to choose between browsing **cars** and browsing **collection groups** (packs, bundles, theme sets). Each mode has its own filter bar and paginated results.
+
+#### Scenario: Visitor switches to group browse
+
+- **WHEN** a visitor selects "Packs & Sets" (or equivalent) browse mode and applies a filter
+- **THEN** the system displays paginated collection group results, not individual cars
+
+### Requirement: Results require interaction before display
+
+The public homepage MUST NOT show paginated catalog results until the visitor applies at least one filter or explicit search action.
+
+#### Scenario: Initial page load
+
+- **WHEN** a visitor loads the homepage without applying filters
+- **THEN** the system displays the featured strip and filter UI but no catalog results grid
+
+#### Scenario: After filters applied
+
+- **WHEN** a visitor applies one or more filters and submits
+- **THEN** the system displays a paginated grid of matching cars
+
+### Requirement: Paginated results only
+
+The system SHALL paginate catalog results with a fixed page size (default 24). The system MUST NOT load the entire collection in a single response.
+
+#### Scenario: Large result set paginated
+
+- **WHEN** a filter matches 200 cars and the visitor requests page 1
+- **THEN** the system returns at most 24 cars and pagination metadata for remaining pages
+
+### Requirement: Car detail page
+
+The system SHALL provide a public detail page for each car showing all metadata and a photo gallery ordered by `sort_order`. Each photo in the gallery MUST be displayed in a **1:1 (square)** aspect ratio container with `object-cover` so square source images fill the frame without distortion.
+
+#### Scenario: Visitor views car detail
+
+- **WHEN** a visitor navigates to a car's detail page
+- **THEN** the system displays diecast_brand, make, model, product_series, body_type, color, release_year, acquired_year, linked collection groups, and all associated photos in a square-aspect gallery
+
+#### Scenario: Gallery reflects square photography
+
+- **WHEN** a car has one or more square photos
+- **THEN** each gallery cell uses equal width and height (1:1) and the image fills the cell without stretched distortion
+
+### Requirement: Year filters are labeled distinctly
+
+The filter UI MUST expose separate controls for release year and acquired year with distinct labels (e.g. "Release year" and "In collection since").
+
+#### Scenario: Visitor filters by release year
+
+- **WHEN** a visitor sets a release year filter
+- **THEN** the system filters on `release_year` only, not `acquired_year`
+
+### Requirement: Facets API exposes distinct car colors
+
+The system SHALL include a list of distinct non-null `color` values in `GET /api/facets` (cars mode) for populating the public color filter dropdown.
+
+#### Scenario: Visitor opens color filter dropdown
+
+- **WHEN** a visitor loads the homepage car browse filters
+- **THEN** the color dropdown lists each distinct color value present in the collection
+
+### Requirement: Color filter is labeled on the public UI
+
+The public car filter bar MUST include a control labeled **Color** for the color dimension.
+
+#### Scenario: Visitor sees color filter
+
+- **WHEN** a visitor views the car browse filter bar
+- **THEN** a filter labeled "Color" is available alongside other car dimensions
+
+### Requirement: Car browse cards use square photo frames
+
+The system SHALL display the primary photo on `CarCard` components (featured strip and search results) in a **1:1 (square)** aspect ratio container with `object-cover`. Cards MUST include hover elevation/border accent, diecast brand badge, and a styled placeholder when no photo exists.
+
+#### Scenario: Visitor sees car in featured strip
+
+- **WHEN** a car appears in the homepage featured section
+- **THEN** its card image area is square with polished hover styling and brand badge
+
+#### Scenario: Visitor sees car in search results
+
+- **WHEN** a car appears in paginated browse results
+- **THEN** its card image area is square with polished hover styling matching featured cards
+
+#### Scenario: Car without photo
+
+- **WHEN** a car has no uploaded photo
+- **THEN** the card shows a styled placeholder instead of unstyled "No photo" text alone
+
+### Requirement: Homepage hero section
+
+The public homepage MUST display a hero area above the featured strip with the DraftMinis site name and configured tagline, establishing visual hierarchy before browse controls.
+
+#### Scenario: Visitor lands on homepage
+
+- **WHEN** a visitor loads the homepage
+- **THEN** they see a hero section with site name and tagline before the featured cars section
+
+### Requirement: Featured strip uses responsive polished layout
+
+The featured cars section MUST use a responsive layout: horizontal scroll with snap on small screens and a grid on larger screens. The shuffle control MUST remain accessible and visually integrated (not a raw text link alone).
+
+#### Scenario: Mobile featured browse
+
+- **WHEN** a visitor views featured cars on a narrow viewport
+- **THEN** cars are browsable via horizontal scroll without breaking layout
+
+### Requirement: Filter panel uses card container and active filter chips
+
+The browse filter form MUST be wrapped in a styled card container using UI primitives. After search submission, active filters MUST appear as removable chips with a "Clear all" action when at least one filter is set.
+
+#### Scenario: Visitor applies multiple filters
+
+- **WHEN** a visitor searches with diecast brand and color filters
+- **THEN** both filters appear as chips above results and can be cleared individually or all at once
+
+### Requirement: Empty and no-results states are visually distinct
+
+The homepage MUST show distinct empty states: (1) before any search—prompt to use filters; (2) after search with zero matches—no-results message. Both MUST use styled empty-state presentation (not plain text alone).
+
+#### Scenario: No matching cars
+
+- **WHEN** a visitor searches and zero cars match
+- **THEN** a clear no-results empty state is shown instead of a blank grid
+
+### Requirement: Car detail page uses gallery-metadata layout
+
+The public car detail page MUST use a responsive two-column layout on large screens: photo gallery prominently on one side and metadata grouped in a styled card on the other. Metadata MUST remain readable on mobile in a single-column stack.
+
+#### Scenario: Desktop car detail
+
+- **WHEN** a visitor views a car detail page on a large screen
+- **THEN** photos and metadata are presented side-by-side with clear visual hierarchy
+

@@ -1,0 +1,64 @@
+import Image from "next/image";
+import Link from "next/link";
+import { Car } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+
+export interface CarCardData {
+  id: number;
+  diecastBrand: string;
+  make: string;
+  model: string;
+  bodyType?: string | null;
+  color?: string | null;
+  productSeries?: string | null;
+  releaseYear?: number | null;
+  photos: { thumbnailUrl: string }[];
+}
+
+export function CarCard({ car }: { car: CarCardData }) {
+  const thumb = car.photos[0]?.thumbnailUrl;
+  const subtitle = [
+    car.releaseYear,
+    car.color,
+    car.bodyType,
+    car.productSeries,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  return (
+    <Link
+      href={`/cars/${car.id}`}
+      className="card-hover group block min-w-[140px] snap-start overflow-hidden rounded-[var(--radius)] border border-border bg-card sm:min-w-0"
+    >
+      <div className="relative aspect-square bg-secondary">
+        {thumb ? (
+          <Image
+            src={thumb}
+            alt={`${car.make} ${car.model}`}
+            fill
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            sizes="(max-width: 768px) 50vw, 25vw"
+            unoptimized
+          />
+        ) : (
+          <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
+            <Car className="h-8 w-8 opacity-40" />
+            <span className="text-xs">No photo</span>
+          </div>
+        )}
+      </div>
+      <div className="space-y-2 p-3">
+        <Badge variant="secondary" className="max-w-full truncate">
+          {car.diecastBrand}
+        </Badge>
+        <p className="font-heading font-semibold leading-tight text-card-foreground">
+          {car.make} {car.model}
+        </p>
+        {subtitle && (
+          <p className="text-xs text-muted-foreground">{subtitle}</p>
+        )}
+      </div>
+    </Link>
+  );
+}

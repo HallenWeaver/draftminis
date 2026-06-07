@@ -1,0 +1,24 @@
+schema: spec-driven
+
+# Project context (optional)
+# This is shown to AI when creating artifacts.
+context: |
+  Brand: DraftMinis — personal diecast collection site (~300 cars, designed for ≤10k).
+  Social: https://www.instagram.com/draftminis/ | https://www.youtube.com/@DraftMinis
+  Stack: Next.js App Router, TypeScript, Tailwind, Drizzle + SQLite (local), Auth.js Google OAuth.
+  Vocabulary: diecast_brand (toy maker), make/model (real vehicle), product_series (e.g. J-Imports, EV), body_type, color, release_year, acquired_year.
+  Collection groups: pack, bundle, theme_set — searchable groupings of cars (many-to-many).
+  Public: read-only browse; featured 10 random (7-day cookie); filters + paginated results.
+  Admin: Google OAuth + ADMIN_EMAIL allowlist; full CRUD; StorageAdapter for photos.
+  Phase 1 local-first; Phase 2 deploy to Vercel + Turso + blob storage (future change).
+  Visual identity: dark-first (black bg, white text), purple accent #4B006E; light mode toggle.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always include a "Non-goals" section
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
