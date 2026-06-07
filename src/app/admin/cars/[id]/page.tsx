@@ -6,6 +6,7 @@ import { cars } from "@/lib/db/schema";
 import { AdminCarForm } from "@/components/admin-car-form";
 import { AdminPhotoUpload } from "@/components/admin-photo-upload";
 import { getCarWithPhotos } from "@/lib/cars";
+import { listBodyTypeNames } from "@/lib/body-types.server";
 import { DeleteCarButton } from "@/components/delete-car-button";
 
 export async function generateMetadata({
@@ -31,6 +32,7 @@ export default async function EditCarPage({
   const carId = parseInt(id, 10);
   const car = await getCarWithPhotos(carId);
   if (!car) notFound();
+  const bodyTypes = await listBodyTypeNames();
 
   return (
     <div className="space-y-8">
@@ -41,6 +43,7 @@ export default async function EditCarPage({
         <DeleteCarButton carId={carId} />
       </div>
       <AdminCarForm
+        bodyTypes={bodyTypes}
         initial={{
           id: car.id,
           diecastBrand: car.diecastBrand,

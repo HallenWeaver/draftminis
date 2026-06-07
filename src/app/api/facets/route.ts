@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { bodyTypes, cars, collectionGroups } from "@/lib/db/schema";
 import { jsonOk } from "@/lib/api";
+import { sortBodyTypes } from "@/lib/body-types";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -36,6 +37,6 @@ export async function GET(req: Request) {
     makes: makes.map((m) => m.value).filter(Boolean),
     productSeries: series.map((s) => s.value).filter(Boolean),
     colors: colors.map((c) => c.value).filter(Boolean),
-    bodyTypes: bodies.map((b) => b.name),
+    bodyTypes: sortBodyTypes(bodies.map((b) => b.name)),
   });
 }

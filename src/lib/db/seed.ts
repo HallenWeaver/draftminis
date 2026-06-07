@@ -1,15 +1,6 @@
+import { BODY_TYPES } from "../body-types";
 import { db } from "./index";
 import { bodyTypes } from "./schema";
-
-const BODY_TYPES = [
-  "Coupe",
-  "Sedan",
-  "SUV",
-  "Truck",
-  "Van",
-  "Convertible",
-  "Other",
-];
 
 async function seed() {
   for (const name of BODY_TYPES) {

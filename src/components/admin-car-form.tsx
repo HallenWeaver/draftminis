@@ -1,13 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { BODY_TYPES, sortBodyTypes } from "@/lib/body-types";
 
 export interface CarFormData {
   id?: number;
@@ -24,19 +25,9 @@ export interface CarFormData {
   notes?: string | null;
 }
 
-const BODY_TYPES = [
-  "Coupe",
-  "Sedan",
-  "SUV",
-  "Truck",
-  "Van",
-  "Convertible",
-  "Other",
-];
-
 export function AdminCarForm({
   initial,
-  bodyTypes = BODY_TYPES,
+  bodyTypes = [...BODY_TYPES],
 }: {
   initial?: CarFormData;
   bodyTypes?: string[];
@@ -49,6 +40,12 @@ export function AdminCarForm({
       model: "",
     },
   );
+  const bodyTypeOptions = useMemo(() => {
+    const options = new Set(bodyTypes);
+    if (initial?.bodyType) options.add(initial.bodyType);
+    if (form.bodyType) options.add(form.bodyType);
+    return sortBodyTypes([...options]);
+  }, [bodyTypes, initial?.bodyType, form.bodyType]);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -131,7 +128,7 @@ export function AdminCarForm({
               }
             >
               <option value="">—</option>
-              {bodyTypes.map((o) => (
+              {bodyTypeOptions.map((o) => (
                 <option key={o} value={o}>
                   {o}
                 </option>
