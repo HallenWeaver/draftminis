@@ -8,7 +8,6 @@ Post-launch improvement backlog, organized for OpenSpec. Each row is a **change*
 
 | Priority | Change | Status | Summary |
 |----------|--------|--------|---------|
-| P0 | [`catalog-ux-improvements`](changes/catalog-ux-improvements/) | ready | Search with empty filters browses full paginated catalog; no results on initial load |
 | P0 | [`backup-import`](changes/backup-import/) | proposal | Restore from admin backup ZIP (pairs with existing export) |
 
 **Why first:** You hit both in production — new cars hard to discover on homepage; no way to move local data to Fly.
@@ -42,7 +41,7 @@ Post-launch improvement backlog, organized for OpenSpec. Each row is a **change*
 ## Suggested implementation order
 
 ```
-catalog-ux-improvements → backup-import → public-share-polish → admin-mobile-polish → ops-automation
+backup-import → public-share-polish → admin-mobile-polish → ops-automation
 ```
 
 ## Commands
@@ -56,4 +55,4 @@ openspec archive <name> -y                 # finish + sync specs
 
 ## Completed (archived)
 
-See `openspec/changes/archive/` — initial site, car color, square photos, UI polish, Fly.io deploy (undocumented in OpenSpec; live at draftminis.fly.dev).
+See `openspec/changes/archive/` — initial site, car color, square photos, UI polish, catalog UX improvements (`2026-06-07-catalog-ux-improvements`), Fly.io deploy (undocumented in OpenSpec; live at draftminis.fly.dev).

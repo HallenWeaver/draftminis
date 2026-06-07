@@ -34,6 +34,11 @@ export class LocalDiskStorageAdapter implements StorageAdapter {
     return { storageKey, thumbnailKey };
   }
 
+  async writeRaw(key: string, buffer: Buffer) {
+    await this.ensureDir();
+    await fs.writeFile(this.resolve(key), buffer);
+  }
+
   async read(key: string): Promise<Buffer | null> {
     try {
       return await fs.readFile(this.resolve(key));

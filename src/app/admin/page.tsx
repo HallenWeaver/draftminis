@@ -5,6 +5,7 @@ import { count } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { cars, collectionGroups } from "@/lib/db/schema";
 import { AdminExportButton } from "@/components/admin-export-button";
+import { AdminImportButton } from "@/components/admin-import-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default async function AdminDashboardPage() {
@@ -49,7 +50,15 @@ export default async function AdminDashboardPage() {
           </CardContent>
         </Card>
       </div>
-      <AdminExportButton />
+      <Card>
+        <CardHeader>
+          <CardTitle>Backup & restore</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-start gap-4">
+          <AdminExportButton />
+          <AdminImportButton />
+        </CardContent>
+      </Card>
     </div>
   );
 }
