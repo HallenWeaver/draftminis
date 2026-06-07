@@ -24,8 +24,10 @@ export class LocalDiskStorageAdapter implements StorageAdapter {
     await this.ensureDir();
     const storageKey = `${uuidv4()}.${ext}`;
     const thumbnailKey = `${uuidv4()}_thumb.${ext}`;
-    await fs.writeFile(this.resolve(storageKey), buffer);
-    const thumb = await sharp(buffer)
+    // Apply EXIF orientation (common on mobile camera photos).
+    const oriented = await sharp(buffer).rotate().toBuffer();
+    await fs.writeFile(this.resolve(storageKey), oriented);
+    const thumb = await sharp(oriented)
       .resize(400, 400, { fit: "cover", position: "centre" })
       .toBuffer();
     await fs.writeFile(this.resolve(thumbnailKey), thumb);

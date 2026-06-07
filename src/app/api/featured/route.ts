@@ -5,6 +5,8 @@ import { cars, photos } from "@/lib/db/schema";
 import { carToJson, getRandomCarIds } from "@/lib/cars";
 import { jsonOk } from "@/lib/api";
 
+export const dynamic = "force-dynamic";
+
 const COOKIE_NAME = "featured_car_ids";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 const FEATURED_COUNT = 10;
@@ -13,6 +15,15 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const refresh = searchParams.get("refresh") === "1";
   const cookieStore = await cookies();
+
+  const allRows = await db.select({ id: cars.id }).from(cars);
+  const allCarIds = allRows.map((r) => r.id);
+  const cap = Math.min(FEATURED_COUNT, allCarIds.length);
+
+  if (allCarIds.length === 0) {
+    return jsonOk({ items: [] });
+  }
+
   let ids: number[] = [];
 
   if (!refresh) {
@@ -25,8 +36,19 @@ export async function GET(req: Request) {
     }
   }
 
-  if (ids.length === 0 || refresh) {
-    ids = await getRandomCarIds(FEATURED_COUNT);
+  const existingSet = new Set(allCarIds);
+  ids = ids.filter((id) => existingSet.has(id));
+
+  if (refresh || ids.length === 0) {
+    ids = await getRandomCarIds(cap);
+  } else {
+    // Include cars added since the cookie was set (without reshuffling the rest).
+    const featured = new Set(ids);
+    for (const id of allCarIds) {
+      if (!featured.has(id) && ids.length < cap) {
+        ids.push(id);
+      }
+    }
   }
 
   if (ids.length === 0) {
@@ -34,19 +56,11 @@ export async function GET(req: Request) {
   }
 
   const rows = await db.select().from(cars).where(inArray(cars.id, ids));
-  const existingIds = new Set(rows.map((r) => r.id));
-  const ordered = ids.filter((id) => existingIds.has(id));
-  if (ordered.length < FEATURED_COUNT && refresh) {
-    const extra = await getRandomCarIds(FEATURED_COUNT - ordered.length);
-    for (const id of extra) {
-      if (!existingIds.has(id)) ordered.push(id);
-    }
-  }
+  const rowById = new Map(rows.map((r) => [r.id, r]));
 
   const items = [];
-  for (const id of ordered.slice(0, FEATURED_COUNT)) {
-    const car = rows.find((r) => r.id === id) ??
-      (await db.query.cars.findFirst({ where: eq(cars.id, id) }));
+  for (const id of ids.slice(0, FEATURED_COUNT)) {
+    const car = rowById.get(id);
     if (!car) continue;
     const carPhotos = await db
       .select()

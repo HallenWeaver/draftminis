@@ -65,6 +65,16 @@ export function HomePage() {
   }, [loadFeatured]);
 
   useEffect(() => {
+    const refreshFeatured = () => {
+      if (document.visibilityState === "visible") {
+        loadFeatured();
+      }
+    };
+    document.addEventListener("visibilitychange", refreshFeatured);
+    return () => document.removeEventListener("visibilitychange", refreshFeatured);
+  }, [loadFeatured]);
+
+  useEffect(() => {
     fetch(`/api/facets?type=${mode === "cars" ? "cars" : "groups"}`)
       .then((r) => r.json())
       .then(setFacets);
