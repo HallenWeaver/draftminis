@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, like, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, like, or, sql } from "drizzle-orm";
 import { db } from "./db";
 import { cars, collectionGroupCars, collectionGroups, photos } from "./db/schema";
 import { getStorage } from "./storage/local-disk";
@@ -77,6 +77,7 @@ export async function deleteCarFully(id: number) {
 
 export function buildCarFilters(searchParams: URLSearchParams) {
   const conditions = [];
+  const query = searchParams.get("q")?.trim();
   const brand = searchParams.get("diecast_brand");
   const make = searchParams.get("make");
   const model = searchParams.get("model");
@@ -86,6 +87,20 @@ export function buildCarFilters(searchParams: URLSearchParams) {
   const releaseYear = searchParams.get("release_year");
   const acquiredYear = searchParams.get("acquired_year");
 
+  if (query) {
+    const pattern = `%${query}%`;
+    conditions.push(
+      or(
+        like(cars.diecastBrand, pattern),
+        like(cars.make, pattern),
+        like(cars.model, pattern),
+        like(cars.productSeries, pattern),
+        like(cars.color, pattern),
+        like(cars.castingName, pattern),
+        like(cars.bodyType, pattern),
+      ),
+    );
+  }
   if (brand) conditions.push(eq(cars.diecastBrand, brand));
   if (make) conditions.push(eq(cars.make, make));
   if (model) conditions.push(like(cars.model, `%${model}%`));
@@ -110,6 +125,8 @@ export function carSortOrder(sort: string | null) {
       return [asc(cars.releaseYear)];
     case "recent":
       return [desc(cars.createdAt)];
+    case "updated":
+      return [desc(cars.updatedAt)];
     case "release_year_desc":
     default:
       return [desc(cars.releaseYear), asc(cars.make)];

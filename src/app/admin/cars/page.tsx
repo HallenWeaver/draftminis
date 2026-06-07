@@ -1,20 +1,33 @@
+import { Suspense } from "react";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { desc } from "drizzle-orm";
-import { db } from "@/lib/db";
-import { cars } from "@/lib/db/schema";
+import { AdminCarsList } from "@/components/admin-cars-list";
 import { buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Cars" };
 
+function AdminCarsListFallback() {
+  return (
+    <div className="space-y-4">
+      <Skeleton className="h-10 max-w-md" />
+      <Card className="overflow-hidden p-0">
+        <div className="space-y-0 p-4">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="mb-3 h-4 w-full last:mb-0" />
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
 export default async function AdminCarsPage() {
   const session = await auth();
   if (!session?.user) redirect("/admin/login");
-
-  const list = await db.select().from(cars).orderBy(desc(cars.updatedAt));
 
   return (
     <div className="space-y-4">
@@ -27,48 +40,9 @@ export default async function AdminCarsPage() {
           Add car
         </Link>
       </div>
-      <Card className="overflow-hidden p-0">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="border-b border-border bg-secondary">
-              <tr>
-                <th className="px-4 py-3 text-left font-medium">Brand</th>
-                <th className="px-4 py-3 text-left font-medium">Make / Model</th>
-                <th className="px-4 py-3 text-left font-medium">Series</th>
-                <th className="px-4 py-3 text-left font-medium">Color</th>
-                <th className="px-4 py-3 text-right font-medium"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.map((car) => (
-                <tr
-                  key={car.id}
-                  className="border-b border-border transition-colors last:border-0 hover:bg-secondary/50"
-                >
-                  <td className="px-4 py-3">{car.diecastBrand}</td>
-                  <td className="px-4 py-3">
-                    {car.make} {car.model}
-                  </td>
-                  <td className="px-4 py-3 text-muted-foreground">
-                    {car.productSeries ?? "—"}
-                  </td>
-                  <td className="px-4 py-3 text-muted-foreground">
-                    {car.color ?? "—"}
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <Link
-                      href={`/admin/cars/${car.id}`}
-                      className="text-primary hover:underline"
-                    >
-                      Edit
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+      <Suspense fallback={<AdminCarsListFallback />}>
+        <AdminCarsList />
+      </Suspense>
     </div>
   );
 }
