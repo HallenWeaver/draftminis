@@ -6,6 +6,10 @@ import {
   collectionGroups,
   photos,
 } from "./db/schema";
+import {
+  resolveImportCarColor,
+  validateCarColorForSave,
+} from "./car-colors.server";
 import { exportPayloadSchema, type ExportPayload } from "./export";
 import { getStorage } from "./storage/local-disk";
 import { upsertDiecastBrandsFromNames } from "./diecast-brands.server";
@@ -97,6 +101,20 @@ export async function restoreBackup(buffer: Buffer): Promise<RestoreSummary> {
     ...payload.collection_groups.map((g) => g.diecastBrand),
   ]);
 
+  for (const car of payload.cars) {
+    const colors = resolveImportCarColor(car);
+    const colorError = await validateCarColorForSave(
+      colors.colorKey,
+      colors.colorFinish,
+      colors.colorKeySecondary,
+    );
+    if (colorError) {
+      throw new ImportError(
+        `Car ${car.id} (${car.make} ${car.model}): ${colorError}`,
+      );
+    }
+  }
+
   const existingPhotos = await db.select().from(photos);
   for (const photo of existingPhotos) {
     await storage.delete(photo.storageKey);
@@ -111,22 +129,28 @@ export async function restoreBackup(buffer: Buffer): Promise<RestoreSummary> {
 
     if (payload.cars.length > 0) {
       await tx.insert(cars).values(
-        payload.cars.map((car) => ({
-          id: car.id,
-          diecastBrand: car.diecastBrand,
-          make: car.make,
-          model: car.model,
-          bodyType: car.bodyType ?? null,
-          color: car.color ?? null,
-          productSeries: car.productSeries ?? null,
-          releaseYear: car.releaseYear ?? null,
-          acquiredYear: car.acquiredYear ?? null,
-          scale: car.scale ?? null,
-          castingName: car.castingName ?? null,
-          notes: car.notes ?? null,
-          createdAt: car.createdAt ?? now,
-          updatedAt: car.updatedAt ?? now,
-        })),
+        payload.cars.map((car) => {
+          const colors = resolveImportCarColor(car);
+          return {
+            id: car.id,
+            diecastBrand: car.diecastBrand,
+            make: car.make,
+            model: car.model,
+            bodyType: car.bodyType ?? null,
+            colorKey: colors.colorKey,
+            colorKeySecondary: colors.colorKeySecondary,
+            colorFinish: colors.colorFinish,
+            colorName: colors.colorName,
+            productSeries: car.productSeries ?? null,
+            releaseYear: car.releaseYear ?? null,
+            acquiredYear: car.acquiredYear ?? null,
+            scale: car.scale ?? null,
+            castingName: car.castingName ?? null,
+            notes: car.notes ?? null,
+            createdAt: car.createdAt ?? now,
+            updatedAt: car.updatedAt ?? now,
+          };
+        }),
       );
     }
 

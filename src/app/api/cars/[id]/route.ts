@@ -2,10 +2,13 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { cars } from "@/lib/db/schema";
 import { jsonError, jsonOk } from "@/lib/api";
-import { getCarWithPhotos, deleteCarFully, normalizeColor } from "@/lib/cars";
+import { getCarWithPhotos, deleteCarFully } from "@/lib/cars";
 import { requireAdmin } from "@/lib/auth";
+import {
+  normalizeCarColorFields,
+  validateCarColorForSave,
+} from "@/lib/car-colors.server";
 import { z } from "zod";
-
 import { mergePatch } from "@/lib/patch";
 import { normalizeDiecastBrandName } from "@/lib/diecast-brands";
 import { validateDiecastBrandForSave } from "@/lib/diecast-brands.server";
@@ -15,7 +18,10 @@ const carPatchSchema = z.object({
   make: z.string().min(1).optional(),
   model: z.string().min(1).optional(),
   bodyType: z.string().optional().nullable(),
-  color: z.string().optional().nullable(),
+  colorKey: z.string().optional().nullable(),
+  colorKeySecondary: z.string().optional().nullable(),
+  colorFinish: z.string().optional().nullable(),
+  colorName: z.string().optional().nullable(),
   productSeries: z.string().optional().nullable(),
   releaseYear: z.number().int().optional().nullable(),
   acquiredYear: z.number().int().optional().nullable(),
@@ -55,8 +61,40 @@ export async function PATCH(
   }
 
   const updates = mergePatch(existing, parsed.data);
-  if (parsed.data.color !== undefined) {
-    updates.color = normalizeColor(parsed.data.color);
+  if (
+    parsed.data.colorKey !== undefined ||
+    parsed.data.colorKeySecondary !== undefined ||
+    parsed.data.colorFinish !== undefined ||
+    parsed.data.colorName !== undefined
+  ) {
+    const colors = normalizeCarColorFields({
+      colorKey:
+        parsed.data.colorKey !== undefined
+          ? parsed.data.colorKey
+          : existing.colorKey,
+      colorKeySecondary:
+        parsed.data.colorKeySecondary !== undefined
+          ? parsed.data.colorKeySecondary
+          : existing.colorKeySecondary,
+      colorFinish:
+        parsed.data.colorFinish !== undefined
+          ? parsed.data.colorFinish
+          : existing.colorFinish,
+      colorName:
+        parsed.data.colorName !== undefined
+          ? parsed.data.colorName
+          : existing.colorName,
+    });
+    const colorError = await validateCarColorForSave(
+      colors.colorKey,
+      colors.colorFinish,
+      colors.colorKeySecondary,
+    );
+    if (colorError) return jsonError(colorError, 400);
+    updates.colorKey = colors.colorKey;
+    updates.colorKeySecondary = colors.colorKeySecondary;
+    updates.colorFinish = colors.colorFinish;
+    updates.colorName = colors.colorName;
   }
   if (parsed.data.diecastBrand !== undefined) {
     updates.diecastBrand = normalizeDiecastBrandName(parsed.data.diecastBrand);

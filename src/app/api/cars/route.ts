@@ -1,12 +1,14 @@
 import { db } from "@/lib/db";
 import { cars } from "@/lib/db/schema";
 import { jsonError, jsonOk, parsePagination } from "@/lib/api";
-import { listCarsPaginated, normalizeColor } from "@/lib/cars";
+import { listCarsPaginated } from "@/lib/cars";
 import { requireAdmin } from "@/lib/auth";
-import { normalizeDiecastBrandName } from "@/lib/diecast-brands";
 import {
-  validateDiecastBrandForSave,
-} from "@/lib/diecast-brands.server";
+  normalizeCarColorFields,
+  validateCarColorForSave,
+} from "@/lib/car-colors.server";
+import { normalizeDiecastBrandName } from "@/lib/diecast-brands";
+import { validateDiecastBrandForSave } from "@/lib/diecast-brands.server";
 import { z } from "zod";
 
 const carSchema = z.object({
@@ -14,7 +16,10 @@ const carSchema = z.object({
   make: z.string().min(1),
   model: z.string().min(1),
   bodyType: z.string().optional().nullable(),
-  color: z.string().optional().nullable(),
+  colorKey: z.string().optional().nullable(),
+  colorKeySecondary: z.string().optional().nullable(),
+  colorFinish: z.string().optional().nullable(),
+  colorName: z.string().optional().nullable(),
   productSeries: z.string().optional().nullable(),
   releaseYear: z.number().int().optional().nullable(),
   acquiredYear: z.number().int().optional().nullable(),
@@ -46,6 +51,14 @@ export async function POST(req: Request) {
   const brandError = await validateDiecastBrandForSave(parsed.data.diecastBrand);
   if (brandError) return jsonError(brandError, 400);
 
+  const colors = normalizeCarColorFields(parsed.data);
+  const colorError = await validateCarColorForSave(
+    colors.colorKey,
+    colors.colorFinish,
+    colors.colorKeySecondary,
+  );
+  if (colorError) return jsonError(colorError, 400);
+
   const [car] = await db
     .insert(cars)
     .values({
@@ -53,7 +66,10 @@ export async function POST(req: Request) {
       make: parsed.data.make,
       model: parsed.data.model,
       bodyType: parsed.data.bodyType ?? null,
-      color: normalizeColor(parsed.data.color),
+      colorKey: colors.colorKey,
+      colorKeySecondary: colors.colorKeySecondary,
+      colorFinish: colors.colorFinish,
+      colorName: colors.colorName,
       productSeries: parsed.data.productSeries ?? null,
       releaseYear: parsed.data.releaseYear ?? null,
       acquiredYear: parsed.data.acquiredYear ?? null,

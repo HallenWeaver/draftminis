@@ -1,0 +1,129 @@
+{
+  "site": {
+    "tagline": "Coleção de diecast"
+  },
+  "nav": {
+    "localePt": "PT",
+    "localeEn": "EN",
+    "switchLocale": "Mudar idioma"
+  },
+  "home": {
+    "featured": "Destaques",
+    "shuffle": "Embaralhar",
+    "browseCars": "Carros",
+    "browseGroups": "Packs e Sets",
+    "searchTitle": "Buscar na coleção",
+    "search": "Buscar",
+    "clearAll": "Limpar tudo",
+    "fullCatalog": "Catálogo completo",
+    "results": "{count} resultado(s)",
+    "page": "Página {page} de {total}",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "any": "Qualquer",
+    "clearFilters": "Limpar filtros",
+    "clear": "Limpar",
+    "searching": "Buscando…"
+  },
+  "filters": {
+    "diecast_brand": "Marca diecast",
+    "make": "Fabricante",
+    "model": "Modelo",
+    "product_series": "Série",
+    "color_key": "Cor",
+    "color_finish": "Acabamento",
+    "body_type": "Tipo de carroceria",
+    "release_year": "Ano de lançamento",
+    "acquired_year": "Na coleção desde",
+    "group_type": "Tipo de grupo",
+    "name": "Nome",
+    "modelPlaceholder": "Contém…"
+  },
+  "empty": {
+    "browsePrompt": "Use Buscar para ver o catálogo completo ou refine com filtros.",
+    "exploreTitle": "Explore a coleção",
+    "exploreDescription": "Clique em Buscar para ver o catálogo completo ou refine com os filtros acima.",
+    "noResultsTitle": "Nenhum resultado",
+    "noResultsDescription": "Tente ajustar ou remover alguns filtros para ampliar a busca."
+  },
+  "detail": {
+    "back": "Voltar à coleção",
+    "productSeries": "Série",
+    "color": "Cor",
+    "paintName": "Nome da Cor",
+    "bodyType": "Carroceria",
+    "releaseYear": "Ano de lançamento",
+    "acquiredYear": "Na coleção desde",
+    "scale": "Escala",
+    "casting": "Casting",
+    "collectionGroups": "Grupos da coleção",
+    "carsInGroup": "Carros neste grupo",
+    "carsInGroupCount": "{count} carro(s)",
+    "noCarsInGroup": "Nenhum carro vinculado a este grupo.",
+    "releaseYearGroup": "Ano de lançamento",
+    "notFoundCar": "Carro não encontrado",
+    "notFoundGroup": "Grupo não encontrado"
+  },
+  "footer": {
+    "tagline": "Coleção de diecast",
+    "cars": "{count} carro(s)",
+    "brands": "{count} marca(s)"
+  },
+  "card": {
+    "noPhoto": "Sem foto"
+  },
+  "groupTypes": {
+    "pack": "Pack",
+    "bundle": "Bundle",
+    "theme_set": "Set temático"
+  },
+  "bodyTypes": {
+    "Coupe": "Cupê",
+    "Sedan": "Sedan",
+    "Hatchback": "Hatchback",
+    "Fastback": "Fastback",
+    "Wagon": "Perua",
+    "Convertible": "Conversível",
+    "Roadster": "Roadster",
+    "Targa": "Targa",
+    "SUV": "SUV",
+    "Crossover": "Crossover",
+    "Truck": "Caminhão",
+    "Pickup": "Picape",
+    "Van": "Van",
+    "Limousine": "Limousine",
+    "Hot Rod": "Hot Rod",
+    "Off-road": "Off-road",
+    "Bus": "Ônibus",
+    "Motorcycle": "Moto",
+    "Other": "Outro"
+  },
+  "colors": {
+    "black": "Preto",
+    "gray": "Cinza",
+    "white": "Branco",
+    "silver": "Prata",
+    "red": "Vermelho",
+    "orange": "Laranja",
+    "yellow": "Amarelo",
+    "gold": "Dourado",
+    "green": "Verde",
+    "teal": "Azul-petróleo",
+    "blue": "Azul",
+    "purple": "Roxo",
+    "pink": "Rosa",
+    "brown": "Marrom",
+    "beige": "Bege",
+    "zamac": "ZAMAC",
+    "ivory": "Marfim",
+    "multicolor": "Multicolorido"
+  },
+  "colorFinishes": {
+    "metallic": "Metalizado",
+    "matte": "Fosco",
+    "metalflake": "Metalflake",
+    "chrome": "Cromado",
+    "spectraflame": "Spectraflame",
+    "clear": "Translúcido"
+  }
+}

@@ -1,10 +1,6 @@
-import type { Metadata } from "next";
 import { DM_Sans, Space_Grotesk } from "next/font/google";
-import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
+import { headers } from "next/headers";
 import { ThemeProvider } from "@/components/theme-provider";
-import { siteConfig } from "@/lib/site-config";
-import { absoluteUrl } from "@/lib/metadata";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -17,43 +13,21 @@ const spaceGrotesk = Space_Grotesk({
   variable: "--font-heading",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: siteConfig.name,
-    template: `%s · ${siteConfig.name}`,
-  },
-  description: siteConfig.tagline,
-  openGraph: {
-    siteName: siteConfig.name,
-    title: siteConfig.name,
-    description: siteConfig.tagline,
-    type: "website",
-    url: absoluteUrl("/"),
-  },
-  twitter: {
-    card: "summary",
-    title: siteConfig.name,
-    description: siteConfig.tagline,
-  },
-};
-
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const headersList = await headers();
+  const locale = headersList.get("x-url-locale") ?? "pt";
+  const lang = locale === "en" ? "en" : "pt-BR";
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={lang} suppressHydrationWarning>
       <body
         className={`${dmSans.variable} ${spaceGrotesk.variable} flex min-h-screen flex-col antialiased`}
       >
-        <ThemeProvider>
-          <Header />
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-            {children}
-          </main>
-          <Footer />
-        </ThemeProvider>
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

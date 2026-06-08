@@ -1,8 +1,54 @@
-import fs from "fs";
-import path from "path";
+import { parseLegacyColorString } from "../car-colors-legacy";
 import { sqlite } from "./index";
 
-const migrationsDir = path.join(process.cwd(), "drizzle");
+function migrateLegacyColorColumn() {
+  const carColumns = sqlite
+    .prepare("PRAGMA table_info(cars)")
+    .all() as { name: string }[];
+
+  if (!carColumns.some((c) => c.name === "color_key")) {
+    sqlite.exec(`
+      ALTER TABLE cars ADD COLUMN color_key TEXT;
+      ALTER TABLE cars ADD COLUMN color_finish TEXT;
+      ALTER TABLE cars ADD COLUMN color_name TEXT;
+    `);
+    console.log("Added cars.color_key, color_finish, color_name columns.");
+  }
+
+  if (!carColumns.some((c) => c.name === "color")) {
+    return;
+  }
+
+  const rows = sqlite
+    .prepare(
+      "SELECT id, color, color_key, color_name FROM cars WHERE color IS NOT NULL AND color != ''",
+    )
+    .all() as {
+    id: number;
+    color: string;
+    color_key: string | null;
+    color_name: string | null;
+  }[];
+
+  const update = sqlite.prepare(
+    "UPDATE cars SET color_key = ?, color_finish = ?, color_name = ? WHERE id = ?",
+  );
+
+  for (const row of rows) {
+    if (row.color_key) continue;
+    const parsed = parseLegacyColorString(row.color);
+    const colorName = parsed.colorName ?? row.color_name;
+    update.run(parsed.colorKey, parsed.colorFinish, colorName, row.id);
+  }
+
+  console.log("Migrated legacy cars.color values to color_key/finish/name.");
+
+  sqlite.exec(`
+    DROP INDEX IF EXISTS cars_color_idx;
+    ALTER TABLE cars DROP COLUMN color;
+  `);
+  console.log("Dropped legacy cars.color column.");
+}
 
 function migrate() {
   sqlite.exec(`
@@ -17,13 +63,21 @@ function migrate() {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
+    CREATE TABLE IF NOT EXISTS car_colors (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      key TEXT NOT NULL UNIQUE
+    );
+
     CREATE TABLE IF NOT EXISTS cars (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       diecast_brand TEXT NOT NULL,
       make TEXT NOT NULL,
       model TEXT NOT NULL,
       body_type TEXT,
-      color TEXT,
+      color_key TEXT,
+      color_key_secondary TEXT,
+      color_finish TEXT,
+      color_name TEXT,
       product_series TEXT,
       release_year INTEGER,
       acquired_year INTEGER,
@@ -74,21 +128,21 @@ function migrate() {
     CREATE INDEX IF NOT EXISTS groups_release_year_idx ON collection_groups(release_year);
   `);
 
-  const carColumns = sqlite
+  migrateLegacyColorColumn();
+
+  const carColumnsAfter = sqlite
     .prepare("PRAGMA table_info(cars)")
     .all() as { name: string }[];
-  if (!carColumns.some((c) => c.name === "color")) {
-    sqlite.exec("ALTER TABLE cars ADD COLUMN color TEXT");
-    console.log("Added cars.color column.");
+  if (!carColumnsAfter.some((c) => c.name === "color_key_secondary")) {
+    sqlite.exec("ALTER TABLE cars ADD COLUMN color_key_secondary TEXT");
+    console.log("Added cars.color_key_secondary column.");
   }
 
-  sqlite.exec(
-    "CREATE INDEX IF NOT EXISTS cars_color_idx ON cars(color)",
-  );
+  sqlite.exec(`
+    CREATE INDEX IF NOT EXISTS cars_color_key_idx ON cars(color_key);
+    CREATE INDEX IF NOT EXISTS cars_color_finish_idx ON cars(color_finish);
+  `);
 
-  if (fs.existsSync(migrationsDir)) {
-    console.log("Migrations folder present; base schema applied.");
-  }
   console.log("Database migrated successfully.");
 }
 

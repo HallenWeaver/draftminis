@@ -21,7 +21,7 @@ export default async function AdminLayout({
 }) {
   const session = await auth();
   return (
-    <div className="space-y-6">
+    <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8">
       {session?.user && (
         <nav className="rounded-[var(--radius)] border border-border bg-card px-4 py-3">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -54,6 +54,6 @@ export default async function AdminLayout({
         </nav>
       )}
       {children}
-    </div>
+    </main>
   );
 }

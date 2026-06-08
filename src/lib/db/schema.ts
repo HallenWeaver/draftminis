@@ -20,6 +20,11 @@ export const diecastBrands = sqliteTable("diecast_brands", {
     .default(sql`(datetime('now'))`),
 });
 
+export const carColors = sqliteTable("car_colors", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  key: text("key").notNull().unique(),
+});
+
 export const cars = sqliteTable(
   "cars",
   {
@@ -28,7 +33,10 @@ export const cars = sqliteTable(
     make: text("make").notNull(),
     model: text("model").notNull(),
     bodyType: text("body_type"),
-    color: text("color"),
+    colorKey: text("color_key"),
+    colorKeySecondary: text("color_key_secondary"),
+    colorFinish: text("color_finish"),
+    colorName: text("color_name"),
     productSeries: text("product_series"),
     releaseYear: integer("release_year"),
     acquiredYear: integer("acquired_year"),
@@ -47,7 +55,8 @@ export const cars = sqliteTable(
     index("cars_make_idx").on(t.make),
     index("cars_model_idx").on(t.model),
     index("cars_body_type_idx").on(t.bodyType),
-    index("cars_color_idx").on(t.color),
+    index("cars_color_key_idx").on(t.colorKey),
+    index("cars_color_finish_idx").on(t.colorFinish),
     index("cars_product_series_idx").on(t.productSeries),
     index("cars_release_year_idx").on(t.releaseYear),
     index("cars_acquired_year_idx").on(t.acquiredYear),

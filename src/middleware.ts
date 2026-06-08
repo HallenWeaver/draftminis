@@ -1,26 +1,67 @@
 import { auth } from "@/lib/auth";
-import { NextResponse } from "next/server";
+import { routing } from "@/i18n/routing";
+import createIntlMiddleware from "next-intl/middleware";
+import { NextRequest, NextResponse } from "next/server";
+
+const intlMiddleware = createIntlMiddleware(routing);
+
+function localeFromPath(path: string): string {
+  if (path.startsWith("/en")) return "en";
+  if (path.startsWith("/pt")) return "pt";
+  if (path.startsWith("/admin")) return "en";
+  return routing.defaultLocale;
+}
+
+function withLocaleHeader(req: NextRequest, locale: string): NextRequest {
+  const headers = new Headers(req.headers);
+  headers.set("x-url-locale", locale);
+  return new NextRequest(req.url, { headers });
+}
 
 export default auth((req) => {
   const path = req.nextUrl.pathname;
+
+  if (path === "/") {
+    return NextResponse.redirect(new URL("/pt", req.url));
+  }
+  if (path.startsWith("/cars/") || path.startsWith("/groups/")) {
+    return NextResponse.redirect(new URL(`/pt${path}`, req.url));
+  }
+  if (/^\/(pt|en)\/admin/.test(path)) {
+    return NextResponse.redirect(
+      new URL(path.replace(/^\/(pt|en)/, ""), req.url),
+    );
+  }
+
   const isAdminRoute =
     path.startsWith("/admin") && path !== "/admin/login";
   const isMutatingApi =
-    req.nextUrl.pathname.startsWith("/api/") &&
+    path.startsWith("/api/") &&
     ["POST", "PATCH", "PUT", "DELETE"].includes(req.method) &&
-    !req.nextUrl.pathname.startsWith("/api/auth");
+    !path.startsWith("/api/auth");
 
-  if ((isAdminRoute || isMutatingApi) && !req.auth) {
-    if (isAdminRoute) {
-      return NextResponse.redirect(new URL("/admin/login", req.url));
+  if (path.startsWith("/admin") || path.startsWith("/api/")) {
+    if ((isAdminRoute || isMutatingApi) && !req.auth) {
+      if (isAdminRoute) {
+        return NextResponse.redirect(new URL("/admin/login", req.url));
+      }
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.next({
+      request: { headers: withLocaleHeader(req, localeFromPath(path)).headers },
+    });
   }
-  return NextResponse.next();
+
+  const locale = localeFromPath(path);
+  return intlMiddleware(withLocaleHeader(req, locale));
 });
 
 export const config = {
   matcher: [
+    "/",
+    "/(pt|en)/:path*",
+    "/cars/:path*",
+    "/groups/:path*",
     "/admin",
     "/admin/:path*",
     "/api/cars",

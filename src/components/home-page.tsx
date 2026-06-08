@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Shuffle, X } from "lucide-react";
 import { CarCard, type CarCardData } from "./car-card";
 import { GroupCard, type GroupCardData } from "./group-card";
@@ -12,24 +13,21 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CardSkeleton } from "@/components/ui/skeleton";
 import { BrowsePrompt, EmptyState } from "@/components/ui/empty-state";
+import { colorKeyLabel } from "@/lib/car-colors";
+import type { AppLocale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
 type BrowseMode = "cars" | "groups";
 
-const FILTER_LABELS: Record<string, string> = {
-  diecast_brand: "Diecast brand",
-  make: "Make",
-  model: "Model",
-  product_series: "Product series",
-  color: "Color",
-  body_type: "Body type",
-  release_year: "Release year",
-  acquired_year: "In collection since",
-  group_type: "Group type",
-  name: "Name",
-};
-
 export function HomePage() {
+  const t = useTranslations("home");
+  const tFilters = useTranslations("filters");
+  const tEmpty = useTranslations("empty");
+  const locale = useLocale() as AppLocale;
+  const tFinishes = useTranslations("colorFinishes");
+  const tBody = useTranslations("bodyTypes");
+  const tGroup = useTranslations("groupTypes");
+
   const [featured, setFeatured] = useState<CarCardData[]>([]);
   const [featuredLoading, setFeaturedLoading] = useState(true);
   const [mode, setMode] = useState<BrowseMode>("cars");
@@ -47,10 +45,27 @@ export function HomePage() {
     diecastBrands?: string[];
     makes?: string[];
     productSeries?: string[];
-    colors?: string[];
+    colorKeys?: string[];
+    colorFinishes?: string[];
     bodyTypes?: string[];
     groupTypes?: string[];
   }>({});
+
+  const formatFilterValue = (key: string, value: string) => {
+    if (key === "color_key") {
+      return colorKeyLabel(locale, value) ?? value;
+    }
+    if (key === "color_finish") {
+      return tFinishes.has(value) ? tFinishes(value) : value;
+    }
+    if (key === "body_type") {
+      return tBody.has(value) ? tBody(value) : value;
+    }
+    if (key === "group_type") {
+      return tGroup.has(value) ? tGroup(value) : value;
+    }
+    return value;
+  };
 
   const loadFeatured = useCallback(async (refresh = false) => {
     setFeaturedLoading(true);
@@ -149,7 +164,7 @@ export function HomePage() {
     <div className="space-y-12">
       <section>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-heading text-xl font-semibold">Featured</h2>
+          <h2 className="font-heading text-xl font-semibold">{t("featured")}</h2>
           <Button
             type="button"
             variant="ghost"
@@ -157,7 +172,7 @@ export function HomePage() {
             onClick={() => loadFeatured(true)}
           >
             <Shuffle className="h-4 w-4" />
-            Shuffle
+            {t("shuffle")}
           </Button>
         </div>
         {featuredLoading ? (
@@ -187,7 +202,7 @@ export function HomePage() {
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            Cars
+            {t("browseCars")}
           </button>
           <button
             type="button"
@@ -199,25 +214,25 @@ export function HomePage() {
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            Packs & Sets
+            {t("browseGroups")}
           </button>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle>Search the collection</CardTitle>
+            <CardTitle>{t("searchTitle")}</CardTitle>
           </CardHeader>
           <CardContent>
             <form
               onSubmit={onSubmit}
               className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
             >
-              <Field label="Diecast brand">
+              <Field label={tFilters("diecast_brand")}>
                 <Select
                   value={filters.diecast_brand ?? ""}
                   onChange={(e) => updateFilter("diecast_brand", e.target.value)}
                 >
-                  <option value="">Any</option>
+                  <option value="">{t("any")}</option>
                   {facets.diecastBrands?.map((b) => (
                     <option key={b} value={b}>
                       {b}
@@ -228,12 +243,12 @@ export function HomePage() {
 
               {mode === "cars" ? (
                 <>
-                  <Field label="Make">
+                  <Field label={tFilters("make")}>
                     <Select
                       value={filters.make ?? ""}
                       onChange={(e) => updateFilter("make", e.target.value)}
                     >
-                      <option value="">Any</option>
+                      <option value="">{t("any")}</option>
                       {facets.makes?.map((m) => (
                         <option key={m} value={m}>
                           {m}
@@ -241,21 +256,21 @@ export function HomePage() {
                       ))}
                     </Select>
                   </Field>
-                  <Field label="Model">
+                  <Field label={tFilters("model")}>
                     <Input
                       value={filters.model ?? ""}
                       onChange={(e) => updateFilter("model", e.target.value)}
-                      placeholder="Contains…"
+                      placeholder={tFilters("modelPlaceholder")}
                     />
                   </Field>
-                  <Field label="Product series">
+                  <Field label={tFilters("product_series")}>
                     <Select
                       value={filters.product_series ?? ""}
                       onChange={(e) =>
                         updateFilter("product_series", e.target.value)
                       }
                     >
-                      <option value="">Any</option>
+                      <option value="">{t("any")}</option>
                       {facets.productSeries?.map((s) => (
                         <option key={s} value={s}>
                           {s}
@@ -263,33 +278,48 @@ export function HomePage() {
                       ))}
                     </Select>
                   </Field>
-                  <Field label="Color">
+                  <Field label={tFilters("color_key")}>
                     <Select
-                      value={filters.color ?? ""}
-                      onChange={(e) => updateFilter("color", e.target.value)}
+                      value={filters.color_key ?? ""}
+                      onChange={(e) => updateFilter("color_key", e.target.value)}
                     >
-                      <option value="">Any</option>
-                      {facets.colors?.map((c) => (
+                      <option value="">{t("any")}</option>
+                      {facets.colorKeys?.map((c) => (
                         <option key={c} value={c}>
-                          {c}
+                          {colorKeyLabel(locale, c) ?? c}
                         </option>
                       ))}
                     </Select>
                   </Field>
-                  <Field label="Body type">
+                  <Field label={tFilters("color_finish")}>
+                    <Select
+                      value={filters.color_finish ?? ""}
+                      onChange={(e) =>
+                        updateFilter("color_finish", e.target.value)
+                      }
+                    >
+                      <option value="">{t("any")}</option>
+                      {facets.colorFinishes?.map((f) => (
+                        <option key={f} value={f}>
+                          {tFinishes.has(f) ? tFinishes(f) : f}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field label={tFilters("body_type")}>
                     <Select
                       value={filters.body_type ?? ""}
                       onChange={(e) => updateFilter("body_type", e.target.value)}
                     >
-                      <option value="">Any</option>
+                      <option value="">{t("any")}</option>
                       {facets.bodyTypes?.map((b) => (
                         <option key={b} value={b}>
-                          {b}
+                          {tBody.has(b) ? tBody(b) : b}
                         </option>
                       ))}
                     </Select>
                   </Field>
-                  <Field label="Release year">
+                  <Field label={tFilters("release_year")}>
                     <Input
                       type="number"
                       value={filters.release_year ?? ""}
@@ -298,7 +328,7 @@ export function HomePage() {
                       }
                     />
                   </Field>
-                  <Field label="In collection since">
+                  <Field label={tFilters("acquired_year")}>
                     <Input
                       type="number"
                       value={filters.acquired_year ?? ""}
@@ -310,25 +340,25 @@ export function HomePage() {
                 </>
               ) : (
                 <>
-                  <Field label="Group type">
+                  <Field label={tFilters("group_type")}>
                     <Select
                       value={filters.group_type ?? ""}
                       onChange={(e) => updateFilter("group_type", e.target.value)}
                     >
-                      <option value="">Any</option>
-                      <option value="pack">Pack</option>
-                      <option value="bundle">Bundle</option>
-                      <option value="theme_set">Theme set</option>
+                      <option value="">{t("any")}</option>
+                      <option value="pack">{tGroup("pack")}</option>
+                      <option value="bundle">{tGroup("bundle")}</option>
+                      <option value="theme_set">{tGroup("theme_set")}</option>
                     </Select>
                   </Field>
-                  <Field label="Name">
+                  <Field label={tFilters("name")}>
                     <Input
                       value={filters.name ?? ""}
                       onChange={(e) => updateFilter("name", e.target.value)}
-                      placeholder="Contains…"
+                      placeholder={tFilters("modelPlaceholder")}
                     />
                   </Field>
-                  <Field label="Release year">
+                  <Field label={tFilters("release_year")}>
                     <Input
                       type="number"
                       value={filters.release_year ?? ""}
@@ -342,7 +372,7 @@ export function HomePage() {
 
               <div className="flex items-end sm:col-span-2 lg:col-span-3">
                 <Button type="submit" disabled={loading} className="sm:w-auto">
-                  {loading ? "Searching…" : "Search"}
+                  {loading ? t("searching") : t("search")}
                 </Button>
               </div>
             </form>
@@ -354,34 +384,40 @@ export function HomePage() {
             {activeFilterEntries.map(([key, value]) => (
               <Badge key={key} variant="outline" className="gap-1 pr-1">
                 <span>
-                  {FILTER_LABELS[key] ?? key}: {value}
+                  {tFilters.has(key) ? tFilters(key) : key}:{" "}
+                  {formatFilterValue(key, value)}
                 </span>
                 <button
                   type="button"
                   onClick={() => removeFilter(key)}
                   className="rounded-full p-0.5 hover:bg-secondary"
-                  aria-label={`Remove ${FILTER_LABELS[key] ?? key} filter`}
+                  aria-label={`Remove ${key} filter`}
                 >
                   <X className="h-3 w-3" />
                 </button>
               </Badge>
             ))}
             <Button type="button" variant="ghost" size="sm" onClick={clearAllFilters}>
-              Clear filters
+              {t("clearFilters")}
             </Button>
           </div>
         )}
 
         {submitted && activeFilterEntries.length === 0 && (
           <div className="flex items-center gap-2">
-            <Badge variant="secondary">Full catalog</Badge>
+            <Badge variant="secondary">{t("fullCatalog")}</Badge>
             <Button type="button" variant="ghost" size="sm" onClick={clearResults}>
-              Clear
+              {t("clear")}
             </Button>
           </div>
         )}
 
-        {!submitted && <BrowsePrompt />}
+        {!submitted && (
+          <BrowsePrompt
+            title={tEmpty("exploreTitle")}
+            description={tEmpty("exploreDescription")}
+          />
+        )}
 
         {submitted && loading && (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -393,15 +429,15 @@ export function HomePage() {
 
         {submitted && !loading && results && results.total === 0 && (
           <EmptyState
-            title="No matches found"
-            description="Try adjusting or removing some filters to broaden your search."
+            title={tEmpty("noResultsTitle")}
+            description={tEmpty("noResultsDescription")}
           />
         )}
 
         {submitted && !loading && results && results.total > 0 && (
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              {results.total} result{results.total !== 1 ? "s" : ""}
+              {t("results", { count: results.total })}
             </p>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
               {mode === "cars"
@@ -421,10 +457,10 @@ export function HomePage() {
                   disabled={page <= 1}
                   onClick={() => runSearch(page - 1)}
                 >
-                  Previous
+                  {t("previous")}
                 </Button>
                 <span className="px-2 py-1 text-sm text-muted-foreground">
-                  Page {page} of {results.totalPages}
+                  {t("page", { page, total: results.totalPages })}
                 </span>
                 <Button
                   type="button"
@@ -433,7 +469,7 @@ export function HomePage() {
                   disabled={page >= results.totalPages}
                   onClick={() => runSearch(page + 1)}
                 >
-                  Next
+                  {t("next")}
                 </Button>
               </div>
             )}

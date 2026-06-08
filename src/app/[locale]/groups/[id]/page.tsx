@@ -1,8 +1,8 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
 import { ChevronLeft, Package } from "lucide-react";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { Link } from "@/i18n/navigation";
 import { getGroupWithDetails } from "@/lib/groups";
-import { groupTypeLabel } from "@/lib/group-types";
 import { buildShareMetadata } from "@/lib/metadata";
 import { CarCard } from "@/components/car-card";
 import { Badge } from "@/components/ui/badge";
@@ -12,13 +12,17 @@ import { PhotoLightbox } from "@/components/photo-lightbox";
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ locale: string; id: string }>;
 }) {
-  const { id } = await params;
+  const { locale, id } = await params;
   const group = await getGroupWithDetails(parseInt(id, 10));
-  if (!group) return { title: "Group not found" };
+  const t = await getTranslations({ locale, namespace: "detail" });
+  const tGroup = await getTranslations({ locale, namespace: "groupTypes" });
+  if (!group) return { title: t("notFoundGroup") };
 
-  const typeLabel = groupTypeLabel(group.groupType);
+  const typeLabel = tGroup.has(group.groupType)
+    ? tGroup(group.groupType)
+    : group.groupType;
   const title = group.name;
   const description = [typeLabel, group.diecastBrand, group.name]
     .filter(Boolean)
@@ -27,7 +31,7 @@ export async function generateMetadata({
   return buildShareMetadata({
     title,
     description,
-    path: `/groups/${id}`,
+    path: `/${locale}/groups/${id}`,
     imagePath: group.photos[0]?.url ?? null,
   });
 }
@@ -44,9 +48,13 @@ function MetaRow({ label, value }: { label: string; value: React.ReactNode }) {
 export default async function GroupDetailPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ locale: string; id: string }>;
 }) {
-  const { id } = await params;
+  const { locale, id } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("detail");
+  const tGroup = await getTranslations("groupTypes");
+
   const group = await getGroupWithDetails(parseInt(id, 10));
   if (!group) notFound();
 
@@ -57,10 +65,13 @@ export default async function GroupDetailPage({
   }));
 
   const metaRows = [
-    group.releaseYear && { label: "Release year", value: group.releaseYear },
+    group.releaseYear && {
+      label: t("releaseYearGroup"),
+      value: group.releaseYear,
+    },
     {
-      label: "Cars in group",
-      value: `${group.cars.length} car${group.cars.length !== 1 ? "s" : ""}`,
+      label: t("carsInGroup"),
+      value: t("carsInGroupCount", { count: group.cars.length }),
     },
   ].filter(Boolean) as { label: string; value: React.ReactNode }[];
 
@@ -71,7 +82,7 @@ export default async function GroupDetailPage({
         className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-primary"
       >
         <ChevronLeft className="h-4 w-4" />
-        Back to collection
+        {t("back")}
       </Link>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_340px] lg:items-start">
@@ -86,7 +97,7 @@ export default async function GroupDetailPage({
 
           <section>
             <h2 className="font-heading mb-4 text-xl font-semibold">
-              Cars in this group
+              {t("carsInGroup")}
             </h2>
             {group.cars.length > 0 ? (
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -95,16 +106,18 @@ export default async function GroupDetailPage({
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">
-                No cars linked to this group yet.
-              </p>
+              <p className="text-sm text-muted-foreground">{t("noCarsInGroup")}</p>
             )}
           </section>
         </section>
 
         <Card className="lg:sticky lg:top-24">
           <CardHeader className="text-left">
-            <Badge className="w-fit">{groupTypeLabel(group.groupType)}</Badge>
+            <Badge className="w-fit">
+              {tGroup.has(group.groupType)
+                ? tGroup(group.groupType)
+                : group.groupType}
+            </Badge>
             <p className="text-sm text-muted-foreground">{group.diecastBrand}</p>
             <CardTitle className="text-2xl">{group.name}</CardTitle>
           </CardHeader>

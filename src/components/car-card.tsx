@@ -1,6 +1,11 @@
+"use client";
+
 import Image from "next/image";
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { Car } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { formatComposedColor } from "@/lib/car-colors";
+import type { AppLocale } from "@/i18n/routing";
 import { Badge } from "@/components/ui/badge";
 
 export interface CarCardData {
@@ -9,18 +14,34 @@ export interface CarCardData {
   make: string;
   model: string;
   bodyType?: string | null;
-  color?: string | null;
+  colorKey?: string | null;
+  colorKeySecondary?: string | null;
+  colorFinish?: string | null;
+  colorName?: string | null;
   productSeries?: string | null;
   releaseYear?: number | null;
   photos: { thumbnailUrl: string }[];
 }
 
 export function CarCard({ car }: { car: CarCardData }) {
+  const locale = useLocale() as AppLocale;
+  const t = useTranslations("card");
+  const tBody = useTranslations("bodyTypes");
   const thumb = car.photos[0]?.thumbnailUrl;
+  const composedColor = formatComposedColor(
+    locale,
+    car.colorKey,
+    car.colorFinish,
+    car.colorKeySecondary,
+  );
+  const bodyLabel =
+    car.bodyType && tBody.has(car.bodyType)
+      ? tBody(car.bodyType)
+      : car.bodyType;
   const subtitle = [
     car.releaseYear,
-    car.color,
-    car.bodyType,
+    composedColor,
+    bodyLabel,
     car.productSeries,
   ]
     .filter(Boolean)
@@ -44,7 +65,7 @@ export function CarCard({ car }: { car: CarCardData }) {
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
             <Car className="h-8 w-8 opacity-40" />
-            <span className="text-xs">No photo</span>
+            <span className="text-xs">{t("noPhoto")}</span>
           </div>
         )}
       </div>

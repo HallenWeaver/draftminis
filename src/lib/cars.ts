@@ -8,14 +8,6 @@ import {
   mapPhotosToJson,
 } from "./photos";
 
-export function normalizeColor(
-  value: string | null | undefined,
-): string | null {
-  if (value == null) return null;
-  const trimmed = value.trim();
-  return trimmed === "" ? null : trimmed;
-}
-
 export function carToJson(
   car: typeof cars.$inferSelect,
   carPhotos: (typeof photos.$inferSelect)[] = [],
@@ -26,7 +18,10 @@ export function carToJson(
     make: car.make,
     model: car.model,
     bodyType: car.bodyType,
-    color: car.color,
+    colorKey: car.colorKey,
+    colorKeySecondary: car.colorKeySecondary,
+    colorFinish: car.colorFinish,
+    colorName: car.colorName,
     productSeries: car.productSeries,
     releaseYear: car.releaseYear,
     acquiredYear: car.acquiredYear,
@@ -77,7 +72,8 @@ export function buildCarFilters(searchParams: URLSearchParams) {
   const make = searchParams.get("make");
   const model = searchParams.get("model");
   const bodyType = searchParams.get("body_type");
-  const color = searchParams.get("color");
+  const colorKey = searchParams.get("color_key");
+  const colorFinish = searchParams.get("color_finish");
   const productSeries = searchParams.get("product_series");
   const releaseYear = searchParams.get("release_year");
   const acquiredYear = searchParams.get("acquired_year");
@@ -90,7 +86,6 @@ export function buildCarFilters(searchParams: URLSearchParams) {
         like(cars.make, pattern),
         like(cars.model, pattern),
         like(cars.productSeries, pattern),
-        like(cars.color, pattern),
         like(cars.castingName, pattern),
         like(cars.bodyType, pattern),
       ),
@@ -100,7 +95,8 @@ export function buildCarFilters(searchParams: URLSearchParams) {
   if (make) conditions.push(eq(cars.make, make));
   if (model) conditions.push(like(cars.model, `%${model}%`));
   if (bodyType) conditions.push(eq(cars.bodyType, bodyType));
-  if (color) conditions.push(eq(cars.color, color));
+  if (colorKey) conditions.push(eq(cars.colorKey, colorKey));
+  if (colorFinish) conditions.push(eq(cars.colorFinish, colorFinish));
   if (productSeries) conditions.push(eq(cars.productSeries, productSeries));
   if (releaseYear)
     conditions.push(eq(cars.releaseYear, parseInt(releaseYear, 10)));

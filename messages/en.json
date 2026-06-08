@@ -1,0 +1,129 @@
+{
+  "site": {
+    "tagline": "Diecast collection"
+  },
+  "nav": {
+    "localePt": "PT",
+    "localeEn": "EN",
+    "switchLocale": "Switch language"
+  },
+  "home": {
+    "featured": "Featured",
+    "shuffle": "Shuffle",
+    "browseCars": "Cars",
+    "browseGroups": "Packs & Sets",
+    "searchTitle": "Search the collection",
+    "search": "Search",
+    "clearAll": "Clear all",
+    "fullCatalog": "Full catalog",
+    "results": "{count} result(s)",
+    "page": "Page {page} of {total}",
+    "previous": "Previous",
+    "next": "Next",
+    "any": "Any",
+    "clearFilters": "Clear filters",
+    "clear": "Clear",
+    "searching": "Searching…"
+  },
+  "filters": {
+    "diecast_brand": "Diecast brand",
+    "make": "Make",
+    "model": "Model",
+    "product_series": "Product series",
+    "color_key": "Color",
+    "color_finish": "Finish",
+    "body_type": "Body type",
+    "release_year": "Release year",
+    "acquired_year": "In collection since",
+    "group_type": "Group type",
+    "name": "Name",
+    "modelPlaceholder": "Contains…"
+  },
+  "empty": {
+    "browsePrompt": "Use Search to browse the full collection or narrow results with filters.",
+    "exploreTitle": "Explore the collection",
+    "exploreDescription": "Click Search to browse the full catalog, or narrow results with the filters above.",
+    "noResultsTitle": "No matches found",
+    "noResultsDescription": "Try adjusting or removing some filters to broaden your search."
+  },
+  "detail": {
+    "back": "Back to collection",
+    "productSeries": "Product series",
+    "color": "Color",
+    "paintName": "Paint name",
+    "bodyType": "Body type",
+    "releaseYear": "Release year",
+    "acquiredYear": "In collection since",
+    "scale": "Scale",
+    "casting": "Casting",
+    "collectionGroups": "Collection groups",
+    "carsInGroup": "Cars in this group",
+    "carsInGroupCount": "{count} car(s)",
+    "noCarsInGroup": "No cars linked to this group yet.",
+    "releaseYearGroup": "Release year",
+    "notFoundCar": "Car not found",
+    "notFoundGroup": "Group not found"
+  },
+  "footer": {
+    "tagline": "Diecast collection",
+    "cars": "{count} car(s)",
+    "brands": "{count} brand(s)"
+  },
+  "card": {
+    "noPhoto": "No photo"
+  },
+  "groupTypes": {
+    "pack": "Pack",
+    "bundle": "Bundle",
+    "theme_set": "Theme set"
+  },
+  "bodyTypes": {
+    "Coupe": "Coupe",
+    "Sedan": "Sedan",
+    "Hatchback": "Hatchback",
+    "Fastback": "Fastback",
+    "Wagon": "Wagon",
+    "Convertible": "Convertible",
+    "Roadster": "Roadster",
+    "Targa": "Targa",
+    "SUV": "SUV",
+    "Crossover": "Crossover",
+    "Truck": "Truck",
+    "Pickup": "Pickup",
+    "Van": "Van",
+    "Limousine": "Limousine",
+    "Hot Rod": "Hot Rod",
+    "Off-road": "Off-road",
+    "Bus": "Bus",
+    "Motorcycle": "Motorcycle",
+    "Other": "Other"
+  },
+  "colors": {
+    "black": "Black",
+    "gray": "Gray",
+    "white": "White",
+    "silver": "Silver",
+    "red": "Red",
+    "orange": "Orange",
+    "yellow": "Yellow",
+    "gold": "Gold",
+    "green": "Green",
+    "teal": "Teal",
+    "blue": "Blue",
+    "purple": "Purple",
+    "pink": "Pink",
+    "brown": "Brown",
+    "beige": "Beige",
+    "zamac": "ZAMAC",
+    "ivory": "Ivory",
+    "multicolor": "Multicolor"
+  },
+  "colorFinishes": {
+    "metallic": "Metallic",
+    "matte": "Matte",
+    "metalflake": "Metalflake",
+    "chrome": "Chrome",
+    "spectraflame": "Spectraflame",
+    "clear": "Clear"
+  }
+}

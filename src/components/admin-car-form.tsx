@@ -9,6 +9,12 @@ import { Field } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AdminFormActions } from "@/components/admin-form-actions";
 import { BODY_TYPES, sortBodyTypes } from "@/lib/body-types";
+import {
+  CAR_COLOR_FINISHES,
+  type CarColorKey,
+  colorKeyLabel,
+  finishLabelEn,
+} from "@/lib/car-colors";
 import { sortDiecastBrands } from "@/lib/diecast-brands";
 
 export interface CarFormData {
@@ -17,7 +23,10 @@ export interface CarFormData {
   make: string;
   model: string;
   bodyType?: string | null;
-  color?: string | null;
+  colorKey?: string | null;
+  colorKeySecondary?: string | null;
+  colorFinish?: string | null;
+  colorName?: string | null;
   productSeries?: string | null;
   releaseYear?: number | null;
   acquiredYear?: number | null;
@@ -30,10 +39,12 @@ export function AdminCarForm({
   initial,
   bodyTypes = [...BODY_TYPES],
   diecastBrands = [],
+  colorKeys = [],
 }: {
   initial?: CarFormData;
   bodyTypes?: string[];
   diecastBrands?: string[];
+  colorKeys?: CarColorKey[];
 }) {
   const router = useRouter();
   const [form, setForm] = useState<CarFormData>(
@@ -57,6 +68,12 @@ export function AdminCarForm({
   }, [diecastBrands, initial?.diecastBrand, form.diecastBrand]);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  const clearAllowed = form.colorFinish === "clear";
+  const secondaryOptions = useMemo(
+    () => colorKeys.filter((key) => key !== "multicolor" && key !== form.colorKey),
+    [colorKeys, form.colorKey],
+  );
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -133,12 +150,80 @@ export function AdminCarForm({
             />
           </Field>
           <Field label="Color">
-            <Input
-              value={form.color ?? ""}
+            <Select
+              value={form.colorKey ?? ""}
+              onChange={(e) => {
+                const nextKey = e.target.value || null;
+                setForm({
+                  ...form,
+                  colorKey: nextKey,
+                  colorKeySecondary:
+                    nextKey === "multicolor" ? null : form.colorKeySecondary,
+                });
+              }}
+            >
+              <option value="">—</option>
+              {colorKeys.map((key) => (
+                <option key={key} value={key}>
+                  {colorKeyLabel("en", key)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Color 2">
+            <Select
+              value={form.colorKeySecondary ?? ""}
               onChange={(e) =>
-                setForm({ ...form, color: e.target.value || null })
+                setForm({
+                  ...form,
+                  colorKeySecondary: e.target.value || null,
+                })
               }
+              disabled={!form.colorKey || form.colorKey === "multicolor"}
+            >
+              <option value="">—</option>
+              {secondaryOptions.map((key) => (
+                <option key={key} value={key}>
+                  {colorKeyLabel("en", key)}
+                </option>
+              ))}
+            </Select>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Optional second color for two-tone or livery cars.
+            </p>
+          </Field>
+          <Field label="Finish">
+            <Select
+              value={form.colorFinish ?? ""}
+              onChange={(e) =>
+                setForm({ ...form, colorFinish: e.target.value || null })
+              }
+            >
+              <option value="">Standard gloss</option>
+              {CAR_COLOR_FINISHES.map((finish) => (
+                <option key={finish} value={finish}>
+                  {finishLabelEn(finish)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          {clearAllowed && !form.colorKey && (
+            <p className="text-xs text-muted-foreground">
+              Clear finish may be set without a color.
+            </p>
+          )}
+          <Field label="Paint name">
+            <Input
+              value={form.colorName ?? ""}
+              onChange={(e) =>
+                setForm({ ...form, colorName: e.target.value || null })
+              }
+              placeholder="Optional OEM name"
             />
+            <p className="mt-1 text-xs text-muted-foreground">
+              Shown on the public detail page only; not used in search or
+              filters.
+            </p>
           </Field>
           <Field label="Body type">
             <Select

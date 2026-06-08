@@ -1,8 +1,10 @@
+"use client";
+
 import Image from "next/image";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Package } from "lucide-react";
 import type { GroupType } from "@/lib/db/schema";
-import { GROUP_TYPE_LABELS } from "@/lib/group-types";
+import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 
 export interface GroupCardData {
@@ -15,7 +17,12 @@ export interface GroupCardData {
 }
 
 export function GroupCard({ group }: { group: GroupCardData }) {
+  const t = useTranslations("groupTypes");
+  const tCard = useTranslations("card");
   const thumb = group.photos[0]?.thumbnailUrl;
+  const typeLabel = t.has(group.groupType)
+    ? t(group.groupType)
+    : group.groupType;
 
   return (
     <Link
@@ -35,10 +42,10 @@ export function GroupCard({ group }: { group: GroupCardData }) {
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
             <Package className="h-8 w-8 opacity-40" />
-            <span className="text-xs">No photo</span>
+            <span className="text-xs">{tCard("noPhoto")}</span>
           </div>
         )}
-        <Badge className="absolute left-2 top-2">{GROUP_TYPE_LABELS[group.groupType]}</Badge>
+        <Badge className="absolute left-2 top-2">{typeLabel}</Badge>
       </div>
       <div className="space-y-2 p-3">
         <p className="text-xs text-muted-foreground">{group.diecastBrand}</p>

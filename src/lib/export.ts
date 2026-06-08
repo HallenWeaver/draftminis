@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const EXPORT_SCHEMA_VERSION = 1;
+export const EXPORT_SCHEMA_VERSION = 3;
 
 export const exportPhotoSchema = z.object({
   id: z.number().int().positive(),
@@ -17,6 +17,10 @@ export const exportCarSchema = z.object({
   make: z.string().min(1),
   model: z.string().min(1),
   bodyType: z.string().nullable().optional(),
+  colorKey: z.string().nullable().optional(),
+  colorKeySecondary: z.string().nullable().optional(),
+  colorFinish: z.string().nullable().optional(),
+  colorName: z.string().nullable().optional(),
   color: z.string().nullable().optional(),
   productSeries: z.string().nullable().optional(),
   releaseYear: z.number().int().nullable().optional(),
@@ -45,7 +49,7 @@ export const exportLinkSchema = z.object({
 });
 
 export const exportPayloadSchema = z.object({
-  schema_version: z.literal(EXPORT_SCHEMA_VERSION),
+  schema_version: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   exported_at: z.string(),
   cars: z.array(exportCarSchema),
   collection_groups: z.array(exportGroupSchema),

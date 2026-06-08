@@ -8,6 +8,7 @@ import { AdminCarForm } from "@/components/admin-car-form";
 import { AdminPhotoUpload } from "@/components/admin-photo-upload";
 import { getCarWithPhotos } from "@/lib/cars";
 import { listBodyTypeNames } from "@/lib/body-types.server";
+import { listCarColorKeys } from "@/lib/car-colors.server";
 import { listDiecastBrandNames } from "@/lib/diecast-brands.server";
 import { DeleteCarButton } from "@/components/delete-car-button";
 
@@ -34,9 +35,10 @@ export default async function EditCarPage({
   const carId = parseInt(id, 10);
   const car = await getCarWithPhotos(carId);
   if (!car) notFound();
-  const [bodyTypes, diecastBrands] = await Promise.all([
+  const [bodyTypes, diecastBrands, colorKeys] = await Promise.all([
     listBodyTypeNames(),
     listDiecastBrandNames(),
+    listCarColorKeys(),
   ]);
 
   return (
@@ -47,7 +49,7 @@ export default async function EditCarPage({
         </h1>
         <div className="flex items-center gap-3">
           <Link
-            href={`/cars/${carId}`}
+            href={`/pt/cars/${carId}`}
             target="_blank"
             rel="noopener noreferrer"
             className="text-sm text-primary hover:underline"
@@ -60,13 +62,17 @@ export default async function EditCarPage({
       <AdminCarForm
         bodyTypes={bodyTypes}
         diecastBrands={diecastBrands}
+        colorKeys={colorKeys}
         initial={{
           id: car.id,
           diecastBrand: car.diecastBrand,
           make: car.make,
           model: car.model,
           bodyType: car.bodyType,
-          color: car.color,
+          colorKey: car.colorKey,
+          colorKeySecondary: car.colorKeySecondary,
+          colorFinish: car.colorFinish,
+          colorName: car.colorName,
           productSeries: car.productSeries,
           releaseYear: car.releaseYear,
           acquiredYear: car.acquiredYear,

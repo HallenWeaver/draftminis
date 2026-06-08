@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatComposedColorEn } from "@/lib/car-colors";
 
 type CarRow = {
   id: number;
@@ -16,7 +17,10 @@ type CarRow = {
   make: string;
   model: string;
   productSeries?: string | null;
-  color?: string | null;
+  colorKey?: string | null;
+  colorKeySecondary?: string | null;
+  colorFinish?: string | null;
+  colorName?: string | null;
   bodyType?: string | null;
 };
 
@@ -94,7 +98,7 @@ export function AdminCarsList() {
         <Input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Search brand, make, model, series, color…"
+          placeholder="Search brand, make, model, series…"
           className="min-h-11 pl-9 pr-9"
           aria-label="Search cars"
         />
@@ -169,12 +173,18 @@ export function AdminCarsList() {
                       {car.productSeries ?? "—"}
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">
-                      {car.color ?? "—"}
+                      {formatComposedColorEn(
+                        car.colorKey,
+                        car.colorFinish,
+                        car.colorKeySecondary,
+                      ) ??
+                        car.colorName ??
+                        "—"}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-3">
                         <Link
-                          href={`/cars/${car.id}`}
+                          href={`/pt/cars/${car.id}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-primary hover:underline"

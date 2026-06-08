@@ -32,12 +32,14 @@ export function EmptyState({
   );
 }
 
-export function BrowsePrompt() {
+export function BrowsePrompt({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) {
   return (
-    <EmptyState
-      icon={Sparkles}
-      title="Explore the collection"
-      description="Click Search to browse the full catalog, or narrow results with the filters above."
-    />
+    <EmptyState icon={Sparkles} title={title} description={description} />
   );
 }

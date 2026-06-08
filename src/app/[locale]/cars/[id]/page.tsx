@@ -1,8 +1,10 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
 import { ChevronLeft, Car } from "lucide-react";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { Link } from "@/i18n/navigation";
 import { getCarWithPhotos } from "@/lib/cars";
-import { groupTypeLabel } from "@/lib/group-types";
+import { formatComposedColor } from "@/lib/car-colors";
+import type { AppLocale } from "@/i18n/routing";
 import { buildShareMetadata } from "@/lib/metadata";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,18 +13,25 @@ import { PhotoLightbox } from "@/components/photo-lightbox";
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ locale: string; id: string }>;
 }) {
-  const { id } = await params;
+  const { locale, id } = await params;
   const car = await getCarWithPhotos(parseInt(id, 10));
-  if (!car) return { title: "Car not found" };
+  const t = await getTranslations({ locale, namespace: "detail" });
+  if (!car) return { title: t("notFoundCar") };
 
   const title = `${car.make} ${car.model}`;
+  const composed = formatComposedColor(
+    locale as AppLocale,
+    car.colorKey,
+    car.colorFinish,
+    car.colorKeySecondary,
+  );
   const description = [
     car.diecastBrand,
     `${car.make} ${car.model}`,
     car.productSeries,
-    car.color,
+    composed,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -30,7 +39,7 @@ export async function generateMetadata({
   return buildShareMetadata({
     title,
     description,
-    path: `/cars/${id}`,
+    path: `/${locale}/cars/${id}`,
     imagePath: car.photos[0]?.url ?? null,
   });
 }
@@ -47,23 +56,42 @@ function MetaRow({ label, value }: { label: string; value: React.ReactNode }) {
 export default async function CarDetailPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ locale: string; id: string }>;
 }) {
-  const { id } = await params;
+  const { locale, id } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("detail");
+  const tBody = await getTranslations("bodyTypes");
+  const tGroup = await getTranslations("groupTypes");
+
   const car = await getCarWithPhotos(parseInt(id, 10));
   if (!car) notFound();
 
+  const composedColor = formatComposedColor(
+    locale as AppLocale,
+    car.colorKey,
+    car.colorFinish,
+    car.colorKeySecondary,
+  );
+
   const metaRows = [
-    car.productSeries && { label: "Product series", value: car.productSeries },
-    car.color && { label: "Color", value: car.color },
-    car.bodyType && { label: "Body type", value: car.bodyType },
-    car.releaseYear && { label: "Release year", value: car.releaseYear },
+    car.productSeries && {
+      label: t("productSeries"),
+      value: car.productSeries,
+    },
+    composedColor && { label: t("color"), value: composedColor },
+    car.colorName && { label: t("paintName"), value: car.colorName },
+    car.bodyType && {
+      label: t("bodyType"),
+      value: tBody.has(car.bodyType) ? tBody(car.bodyType) : car.bodyType,
+    },
+    car.releaseYear && { label: t("releaseYear"), value: car.releaseYear },
     car.acquiredYear && {
-      label: "In collection since",
+      label: t("acquiredYear"),
       value: car.acquiredYear,
     },
-    car.scale && { label: "Scale", value: car.scale },
-    car.castingName && { label: "Casting", value: car.castingName },
+    car.scale && { label: t("scale"), value: car.scale },
+    car.castingName && { label: t("casting"), value: car.castingName },
   ].filter(Boolean) as { label: string; value: React.ReactNode }[];
 
   const galleryPhotos = car.photos.map((p) => ({
@@ -79,7 +107,7 @@ export default async function CarDetailPage({
         className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-primary"
       >
         <ChevronLeft className="h-4 w-4" />
-        Back to collection
+        {t("back")}
       </Link>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_340px] lg:items-start">
@@ -115,12 +143,16 @@ export default async function CarDetailPage({
             )}
             {car.groups && car.groups.length > 0 && (
               <div>
-                <p className="mb-2 text-sm font-medium">Collection groups</p>
+                <p className="mb-2 text-sm font-medium">{t("collectionGroups")}</p>
                 <div className="flex flex-wrap gap-2">
                   {car.groups.map((g) => (
                     <Link key={g.id} href={`/groups/${g.id}`}>
                       <Badge variant="outline" className="hover:border-primary">
-                        {g.name} ({groupTypeLabel(g.groupType)})
+                        {g.name} (
+                        {tGroup.has(g.groupType)
+                          ? tGroup(g.groupType)
+                          : g.groupType}
+                        )
                       </Badge>
                     </Link>
                   ))}
