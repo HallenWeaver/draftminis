@@ -9,6 +9,7 @@ import { Field } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AdminFormActions } from "@/components/admin-form-actions";
 import { BODY_TYPES, sortBodyTypes } from "@/lib/body-types";
+import { sortDiecastBrands } from "@/lib/diecast-brands";
 
 export interface CarFormData {
   id?: number;
@@ -28,9 +29,11 @@ export interface CarFormData {
 export function AdminCarForm({
   initial,
   bodyTypes = [...BODY_TYPES],
+  diecastBrands = [],
 }: {
   initial?: CarFormData;
   bodyTypes?: string[];
+  diecastBrands?: string[];
 }) {
   const router = useRouter();
   const [form, setForm] = useState<CarFormData>(
@@ -46,6 +49,12 @@ export function AdminCarForm({
     if (form.bodyType) options.add(form.bodyType);
     return sortBodyTypes([...options]);
   }, [bodyTypes, initial?.bodyType, form.bodyType]);
+  const brandOptions = useMemo(() => {
+    const options = new Set(diecastBrands);
+    if (initial?.diecastBrand) options.add(initial.diecastBrand);
+    if (form.diecastBrand) options.add(form.diecastBrand);
+    return sortDiecastBrands([...options]);
+  }, [diecastBrands, initial?.diecastBrand, form.diecastBrand]);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -84,11 +93,22 @@ export function AdminCarForm({
       <CardContent>
         <form onSubmit={submit} className="grid gap-4 pb-20 md:pb-0">
           <Field label="Diecast brand">
-            <Input
+            <Select
               value={form.diecastBrand}
-              onChange={(e) => setForm({ ...form, diecastBrand: e.target.value })}
+              onChange={(e) =>
+                setForm({ ...form, diecastBrand: e.target.value })
+              }
               required
-            />
+            >
+              <option value="" disabled>
+                Select brand…
+              </option>
+              {brandOptions.map((brand) => (
+                <option key={brand} value={brand}>
+                  {brand}
+                </option>
+              ))}
+            </Select>
           </Field>
           <Field label="Make">
             <Input

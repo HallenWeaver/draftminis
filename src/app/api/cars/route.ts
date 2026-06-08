@@ -3,6 +3,10 @@ import { cars } from "@/lib/db/schema";
 import { jsonError, jsonOk, parsePagination } from "@/lib/api";
 import { listCarsPaginated, normalizeColor } from "@/lib/cars";
 import { requireAdmin } from "@/lib/auth";
+import { normalizeDiecastBrandName } from "@/lib/diecast-brands";
+import {
+  validateDiecastBrandForSave,
+} from "@/lib/diecast-brands.server";
 import { z } from "zod";
 
 const carSchema = z.object({
@@ -39,10 +43,13 @@ export async function POST(req: Request) {
   const parsed = carSchema.safeParse(body);
   if (!parsed.success) return jsonError(parsed.error.message, 400);
 
+  const brandError = await validateDiecastBrandForSave(parsed.data.diecastBrand);
+  if (brandError) return jsonError(brandError, 400);
+
   const [car] = await db
     .insert(cars)
     .values({
-      diecastBrand: parsed.data.diecastBrand,
+      diecastBrand: normalizeDiecastBrandName(parsed.data.diecastBrand),
       make: parsed.data.make,
       model: parsed.data.model,
       bodyType: parsed.data.bodyType ?? null,

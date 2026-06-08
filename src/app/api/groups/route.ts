@@ -3,6 +3,8 @@ import { collectionGroups } from "@/lib/db/schema";
 import { jsonError, jsonOk, parsePagination } from "@/lib/api";
 import { listGroupsPaginated } from "@/lib/groups";
 import { requireAdmin } from "@/lib/auth";
+import { normalizeDiecastBrandName } from "@/lib/diecast-brands";
+import { validateDiecastBrandForSave } from "@/lib/diecast-brands.server";
 import { z } from "zod";
 
 const groupSchema = z.object({
@@ -36,12 +38,15 @@ export async function POST(req: Request) {
   const parsed = groupSchema.safeParse(body);
   if (!parsed.success) return jsonError(parsed.error.message, 400);
 
+  const brandError = await validateDiecastBrandForSave(parsed.data.diecastBrand);
+  if (brandError) return jsonError(brandError, 400);
+
   const [group] = await db
     .insert(collectionGroups)
     .values({
       name: parsed.data.name,
       groupType: parsed.data.groupType,
-      diecastBrand: parsed.data.diecastBrand,
+      diecastBrand: normalizeDiecastBrandName(parsed.data.diecastBrand),
       releaseYear: parsed.data.releaseYear ?? null,
       notes: parsed.data.notes ?? null,
       updatedAt: new Date().toISOString(),

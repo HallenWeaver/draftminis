@@ -10,7 +10,9 @@ import {
 } from "@/lib/admin-dashboard";
 import { AdminExportButton } from "@/components/admin-export-button";
 import { AdminImportButton } from "@/components/admin-import-button";
+import { AdminBrandsPanel } from "@/components/admin-brands-panel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { listDiecastBrandNames } from "@/lib/diecast-brands.server";
 
 export default async function AdminDashboardPage() {
   const session = await auth();
@@ -20,9 +22,10 @@ export default async function AdminDashboardPage() {
   const [{ groupCount }] = await db
     .select({ groupCount: count() })
     .from(collectionGroups);
-  const [recentCars, missingPhotoCars] = await Promise.all([
+  const [recentCars, missingPhotoCars, diecastBrands] = await Promise.all([
     getRecentlyUpdatedCars(8),
     getCarsMissingPhotos(12),
+    listDiecastBrandNames(),
   ]);
 
   return (
@@ -127,6 +130,8 @@ export default async function AdminDashboardPage() {
           </CardContent>
         </Card>
       )}
+
+      <AdminBrandsPanel brands={diecastBrands} />
 
       <Card>
         <CardHeader>

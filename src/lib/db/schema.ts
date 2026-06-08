@@ -12,6 +12,14 @@ export const bodyTypes = sqliteTable("body_types", {
   name: text("name").notNull().unique(),
 });
 
+export const diecastBrands = sqliteTable("diecast_brands", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull().unique(),
+  createdAt: text("created_at")
+    .notNull()
+    .default(sql`(datetime('now'))`),
+});
+
 export const cars = sqliteTable(
   "cars",
   {

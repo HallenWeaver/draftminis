@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { GroupType } from "@/lib/db/schema";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AdminFormActions } from "@/components/admin-form-actions";
+import { sortDiecastBrands } from "@/lib/diecast-brands";
 
 export interface GroupFormData {
   id?: number;
@@ -19,7 +20,13 @@ export interface GroupFormData {
   notes?: string | null;
 }
 
-export function AdminGroupForm({ initial }: { initial?: GroupFormData }) {
+export function AdminGroupForm({
+  initial,
+  diecastBrands = [],
+}: {
+  initial?: GroupFormData;
+  diecastBrands?: string[];
+}) {
   const router = useRouter();
   const [form, setForm] = useState<GroupFormData>(
     initial ?? {
@@ -28,6 +35,12 @@ export function AdminGroupForm({ initial }: { initial?: GroupFormData }) {
       diecastBrand: "",
     },
   );
+  const brandOptions = useMemo(() => {
+    const options = new Set(diecastBrands);
+    if (initial?.diecastBrand) options.add(initial.diecastBrand);
+    if (form.diecastBrand) options.add(form.diecastBrand);
+    return sortDiecastBrands([...options]);
+  }, [diecastBrands, initial?.diecastBrand, form.diecastBrand]);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -84,13 +97,22 @@ export function AdminGroupForm({ initial }: { initial?: GroupFormData }) {
             </Select>
           </Field>
           <Field label="Diecast brand">
-            <Input
+            <Select
               value={form.diecastBrand}
               onChange={(e) =>
                 setForm({ ...form, diecastBrand: e.target.value })
               }
               required
-            />
+            >
+              <option value="" disabled>
+                Select brand…
+              </option>
+              {brandOptions.map((brand) => (
+                <option key={brand} value={brand}>
+                  {brand}
+                </option>
+              ))}
+            </Select>
           </Field>
           <Field label="Release year">
             <Input

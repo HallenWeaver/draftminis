@@ -7,6 +7,8 @@ import { requireAdmin } from "@/lib/auth";
 import { z } from "zod";
 
 import { mergePatch } from "@/lib/patch";
+import { normalizeDiecastBrandName } from "@/lib/diecast-brands";
+import { validateDiecastBrandForSave } from "@/lib/diecast-brands.server";
 
 const carPatchSchema = z.object({
   diecastBrand: z.string().min(1).optional(),
@@ -47,9 +49,17 @@ export async function PATCH(
   const existing = await db.query.cars.findFirst({ where: eq(cars.id, carId) });
   if (!existing) return jsonError("Not found", 404);
 
+  if (parsed.data.diecastBrand !== undefined) {
+    const brandError = await validateDiecastBrandForSave(parsed.data.diecastBrand);
+    if (brandError) return jsonError(brandError, 400);
+  }
+
   const updates = mergePatch(existing, parsed.data);
   if (parsed.data.color !== undefined) {
     updates.color = normalizeColor(parsed.data.color);
+  }
+  if (parsed.data.diecastBrand !== undefined) {
+    updates.diecastBrand = normalizeDiecastBrandName(parsed.data.diecastBrand);
   }
 
   await db

@@ -7,6 +7,8 @@ import { requireAdmin } from "@/lib/auth";
 import { z } from "zod";
 
 import { mergePatch } from "@/lib/patch";
+import { normalizeDiecastBrandName } from "@/lib/diecast-brands";
+import { validateDiecastBrandForSave } from "@/lib/diecast-brands.server";
 
 const groupPatchSchema = z.object({
   name: z.string().min(1).optional(),
@@ -43,10 +45,20 @@ export async function PATCH(
   });
   if (!existing) return jsonError("Not found", 404);
 
+  if (parsed.data.diecastBrand !== undefined) {
+    const brandError = await validateDiecastBrandForSave(parsed.data.diecastBrand);
+    if (brandError) return jsonError(brandError, 400);
+  }
+
+  const patch = { ...parsed.data };
+  if (patch.diecastBrand !== undefined) {
+    patch.diecastBrand = normalizeDiecastBrandName(patch.diecastBrand);
+  }
+
   await db
     .update(collectionGroups)
     .set({
-      ...mergePatch(existing, parsed.data),
+      ...mergePatch(existing, patch),
       updatedAt: new Date().toISOString(),
     })
     .where(eq(collectionGroups.id, groupId));

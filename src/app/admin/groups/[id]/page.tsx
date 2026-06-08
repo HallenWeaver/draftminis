@@ -7,6 +7,7 @@ import { AdminGroupForm } from "@/components/admin-group-form";
 import { AdminPhotoUpload } from "@/components/admin-photo-upload";
 import { AdminGroupMembers } from "@/components/admin-group-members";
 import { getGroupWithDetails } from "@/lib/groups";
+import { listDiecastBrandNames } from "@/lib/diecast-brands.server";
 import { DeleteGroupButton } from "@/components/delete-group-button";
 
 export default async function EditGroupPage({
@@ -21,10 +22,13 @@ export default async function EditGroupPage({
   const group = await getGroupWithDetails(groupId);
   if (!group) notFound();
 
-  const allCars = await db
-    .select({ id: cars.id, make: cars.make, model: cars.model })
-    .from(cars)
-    .orderBy(asc(cars.make));
+  const [allCars, diecastBrands] = await Promise.all([
+    db
+      .select({ id: cars.id, make: cars.make, model: cars.model })
+      .from(cars)
+      .orderBy(asc(cars.make)),
+    listDiecastBrandNames(),
+  ]);
 
   return (
     <div className="space-y-8">
@@ -33,6 +37,7 @@ export default async function EditGroupPage({
         <DeleteGroupButton groupId={groupId} />
       </div>
       <AdminGroupForm
+        diecastBrands={diecastBrands}
         initial={{
           id: group.id,
           name: group.name,

@@ -8,6 +8,7 @@ import {
 } from "./db/schema";
 import { exportPayloadSchema, type ExportPayload } from "./export";
 import { getStorage } from "./storage/local-disk";
+import { upsertDiecastBrandsFromNames } from "./diecast-brands.server";
 
 export class ImportError extends Error {
   constructor(message: string) {
@@ -90,6 +91,11 @@ export async function restoreBackup(buffer: Buffer): Promise<RestoreSummary> {
   const { payload, files } = await parseBackupZip(buffer);
   const storage = getStorage();
   const now = new Date().toISOString();
+
+  await upsertDiecastBrandsFromNames([
+    ...payload.cars.map((c) => c.diecastBrand),
+    ...payload.collection_groups.map((g) => g.diecastBrand),
+  ]);
 
   const existingPhotos = await db.select().from(photos);
   for (const photo of existingPhotos) {
