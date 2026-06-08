@@ -32,6 +32,15 @@ export async function generateMetadata({
   });
 }
 
+function MetaRow({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="col-span-2 grid grid-cols-subgrid gap-x-4 border-b border-border py-2 last:border-b-0">
+      <dt className="text-left text-sm text-muted-foreground">{label}</dt>
+      <dd className="text-left text-sm">{value}</dd>
+    </div>
+  );
+}
+
 export default async function GroupDetailPage({
   params,
 }: {
@@ -46,6 +55,14 @@ export default async function GroupDetailPage({
     url: p.url,
     alt: group.name,
   }));
+
+  const metaRows = [
+    group.releaseYear && { label: "Release year", value: group.releaseYear },
+    {
+      label: "Cars in group",
+      value: `${group.cars.length} car${group.cars.length !== 1 ? "s" : ""}`,
+    },
+  ].filter(Boolean) as { label: string; value: React.ReactNode }[];
 
   return (
     <article className="space-y-8">
@@ -86,27 +103,22 @@ export default async function GroupDetailPage({
         </section>
 
         <Card className="lg:sticky lg:top-24">
-          <CardHeader>
+          <CardHeader className="text-left">
             <Badge className="w-fit">{groupTypeLabel(group.groupType)}</Badge>
             <p className="text-sm text-muted-foreground">{group.diecastBrand}</p>
             <CardTitle className="text-2xl">{group.name}</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            {group.releaseYear && (
-              <dl>
-                <div className="grid grid-cols-[auto_1fr] gap-x-4 border-b border-border py-2">
-                  <dt className="text-sm text-muted-foreground">Release year</dt>
-                  <dd className="text-sm">{group.releaseYear}</dd>
-                </div>
+          <CardContent className="space-y-4 text-left">
+            {metaRows.length > 0 && (
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4">
+                {metaRows.map((row) => (
+                  <MetaRow key={row.label} label={row.label} value={row.value} />
+                ))}
               </dl>
             )}
             {group.notes && (
               <p className="text-sm text-muted-foreground">{group.notes}</p>
             )}
-            <p className="text-sm text-muted-foreground">
-              {group.cars.length} car{group.cars.length !== 1 ? "s" : ""} in
-              this group
-            </p>
           </CardContent>
         </Card>
       </div>

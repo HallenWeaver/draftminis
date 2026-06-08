@@ -37,9 +37,9 @@ export async function generateMetadata({
 
 function MetaRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-b border-border py-2 last:border-0">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="text-sm">{value}</dd>
+    <div className="col-span-2 grid grid-cols-subgrid gap-x-4 border-b border-border py-2 last:border-b-0">
+      <dt className="text-left text-sm text-muted-foreground">{label}</dt>
+      <dd className="text-left text-sm">{value}</dd>
     </div>
   );
 }
@@ -94,7 +94,7 @@ export default async function CarDetailPage({
         </section>
 
         <Card className="lg:sticky lg:top-24">
-          <CardHeader>
+          <CardHeader className="text-left">
             <Badge variant="secondary" className="w-fit">
               {car.diecastBrand}
             </Badge>
@@ -102,9 +102,9 @@ export default async function CarDetailPage({
               {car.make} {car.model}
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 text-left">
             {metaRows.length > 0 && (
-              <dl>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4">
                 {metaRows.map((row) => (
                   <MetaRow key={row.label} label={row.label} value={row.value} />
                 ))}
