@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { InstagramIcon, YoutubeIcon } from "@/components/social-icons";
+import { CollectionStats } from "@/components/collection-stats";
 import { siteConfig } from "@/lib/site-config";
 
 export function Footer() {
@@ -10,6 +11,7 @@ export function Footer() {
           <div>
             <p className="font-heading text-lg font-semibold">{siteConfig.name}</p>
             <p className="mt-1 text-sm text-muted-foreground">{siteConfig.tagline}</p>
+            <CollectionStats />
             <p className="mt-3 text-xs text-muted-foreground">
               © {new Date().getFullYear()} {siteConfig.name}
             </p>

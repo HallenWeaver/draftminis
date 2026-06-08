@@ -1,17 +1,13 @@
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ChevronLeft, Package } from "lucide-react";
 import { getGroupWithDetails } from "@/lib/groups";
+import { groupTypeLabel } from "@/lib/group-types";
+import { buildShareMetadata } from "@/lib/metadata";
 import { CarCard } from "@/components/car-card";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-
-const TYPE_LABELS: Record<string, string> = {
-  pack: "Pack",
-  bundle: "Bundle",
-  theme_set: "Theme set",
-};
+import { PhotoLightbox } from "@/components/photo-lightbox";
 
 export async function generateMetadata({
   params,
@@ -21,7 +17,19 @@ export async function generateMetadata({
   const { id } = await params;
   const group = await getGroupWithDetails(parseInt(id, 10));
   if (!group) return { title: "Group not found" };
-  return { title: group.name };
+
+  const typeLabel = groupTypeLabel(group.groupType);
+  const title = group.name;
+  const description = [typeLabel, group.diecastBrand, group.name]
+    .filter(Boolean)
+    .join(" · ");
+
+  return buildShareMetadata({
+    title,
+    description,
+    path: `/groups/${id}`,
+    imagePath: group.photos[0]?.url ?? null,
+  });
 }
 
 export default async function GroupDetailPage({
@@ -32,6 +40,12 @@ export default async function GroupDetailPage({
   const { id } = await params;
   const group = await getGroupWithDetails(parseInt(id, 10));
   if (!group) notFound();
+
+  const galleryPhotos = group.photos.map((p) => ({
+    id: p.id,
+    url: p.url,
+    alt: group.name,
+  }));
 
   return (
     <article className="space-y-8">
@@ -45,24 +59,8 @@ export default async function GroupDetailPage({
 
       <div className="grid gap-8 lg:grid-cols-[1fr_340px] lg:items-start">
         <section className="space-y-8">
-          {group.photos.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {group.photos.map((p) => (
-                <div
-                  key={p.id}
-                  className="relative aspect-video overflow-hidden rounded-[var(--radius)] border border-border"
-                >
-                  <Image
-                    src={p.url}
-                    alt=""
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 1024px) 50vw, 400px"
-                    unoptimized
-                  />
-                </div>
-              ))}
-            </div>
+          {galleryPhotos.length > 0 ? (
+            <PhotoLightbox photos={galleryPhotos} aspectClass="aspect-video" />
           ) : (
             <div className="flex aspect-video max-w-md items-center justify-center rounded-[var(--radius)] border border-dashed border-border bg-secondary/50">
               <Package className="h-16 w-16 text-muted-foreground/40" />
@@ -89,7 +87,7 @@ export default async function GroupDetailPage({
 
         <Card className="lg:sticky lg:top-24">
           <CardHeader>
-            <Badge className="w-fit">{TYPE_LABELS[group.groupType]}</Badge>
+            <Badge className="w-fit">{groupTypeLabel(group.groupType)}</Badge>
             <p className="text-sm text-muted-foreground">{group.diecastBrand}</p>
             <CardTitle className="text-2xl">{group.name}</CardTitle>
           </CardHeader>

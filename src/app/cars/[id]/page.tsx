@@ -1,10 +1,12 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, Car } from "lucide-react";
 import { getCarWithPhotos } from "@/lib/cars";
+import { groupTypeLabel } from "@/lib/group-types";
+import { buildShareMetadata } from "@/lib/metadata";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PhotoLightbox } from "@/components/photo-lightbox";
 
 export async function generateMetadata({
   params,
@@ -14,7 +16,23 @@ export async function generateMetadata({
   const { id } = await params;
   const car = await getCarWithPhotos(parseInt(id, 10));
   if (!car) return { title: "Car not found" };
-  return { title: `${car.make} ${car.model}` };
+
+  const title = `${car.make} ${car.model}`;
+  const description = [
+    car.diecastBrand,
+    `${car.make} ${car.model}`,
+    car.productSeries,
+    car.color,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  return buildShareMetadata({
+    title,
+    description,
+    path: `/cars/${id}`,
+    imagePath: car.photos[0]?.url ?? null,
+  });
 }
 
 function MetaRow({ label, value }: { label: string; value: React.ReactNode }) {
@@ -48,6 +66,12 @@ export default async function CarDetailPage({
     car.castingName && { label: "Casting", value: car.castingName },
   ].filter(Boolean) as { label: string; value: React.ReactNode }[];
 
+  const galleryPhotos = car.photos.map((p) => ({
+    id: p.id,
+    url: p.url,
+    alt: `${car.make} ${car.model}`,
+  }));
+
   return (
     <article className="space-y-8">
       <Link
@@ -60,24 +84,8 @@ export default async function CarDetailPage({
 
       <div className="grid gap-8 lg:grid-cols-[1fr_340px] lg:items-start">
         <section className="space-y-4">
-          {car.photos.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {car.photos.map((p) => (
-                <div
-                  key={p.id}
-                  className="relative aspect-square overflow-hidden rounded-[var(--radius)] border border-border"
-                >
-                  <Image
-                    src={p.url}
-                    alt=""
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 1024px) 50vw, 400px"
-                    unoptimized
-                  />
-                </div>
-              ))}
-            </div>
+          {galleryPhotos.length > 0 ? (
+            <PhotoLightbox photos={galleryPhotos} />
           ) : (
             <div className="flex aspect-square max-w-md items-center justify-center rounded-[var(--radius)] border border-dashed border-border bg-secondary/50">
               <Car className="h-16 w-16 text-muted-foreground/40" />
@@ -112,7 +120,7 @@ export default async function CarDetailPage({
                   {car.groups.map((g) => (
                     <Link key={g.id} href={`/groups/${g.id}`}>
                       <Badge variant="outline" className="hover:border-primary">
-                        {g.name} ({g.groupType.replace("_", " ")})
+                        {g.name} ({groupTypeLabel(g.groupType)})
                       </Badge>
                     </Link>
                   ))}

@@ -6,6 +6,8 @@ import { getCarWithPhotos, deleteCarFully, normalizeColor } from "@/lib/cars";
 import { requireAdmin } from "@/lib/auth";
 import { z } from "zod";
 
+import { mergePatch } from "@/lib/patch";
+
 const carPatchSchema = z.object({
   diecastBrand: z.string().min(1).optional(),
   make: z.string().min(1).optional(),
@@ -45,40 +47,15 @@ export async function PATCH(
   const existing = await db.query.cars.findFirst({ where: eq(cars.id, carId) });
   if (!existing) return jsonError("Not found", 404);
 
+  const updates = mergePatch(existing, parsed.data);
+  if (parsed.data.color !== undefined) {
+    updates.color = normalizeColor(parsed.data.color);
+  }
+
   await db
     .update(cars)
     .set({
-      diecastBrand: parsed.data.diecastBrand ?? existing.diecastBrand,
-      make: parsed.data.make ?? existing.make,
-      model: parsed.data.model ?? existing.model,
-      bodyType:
-        parsed.data.bodyType !== undefined
-          ? parsed.data.bodyType
-          : existing.bodyType,
-      color:
-        parsed.data.color !== undefined
-          ? normalizeColor(parsed.data.color)
-          : existing.color,
-      productSeries:
-        parsed.data.productSeries !== undefined
-          ? parsed.data.productSeries
-          : existing.productSeries,
-      releaseYear:
-        parsed.data.releaseYear !== undefined
-          ? parsed.data.releaseYear
-          : existing.releaseYear,
-      acquiredYear:
-        parsed.data.acquiredYear !== undefined
-          ? parsed.data.acquiredYear
-          : existing.acquiredYear,
-      scale:
-        parsed.data.scale !== undefined ? parsed.data.scale : existing.scale,
-      castingName:
-        parsed.data.castingName !== undefined
-          ? parsed.data.castingName
-          : existing.castingName,
-      notes:
-        parsed.data.notes !== undefined ? parsed.data.notes : existing.notes,
+      ...updates,
       updatedAt: new Date().toISOString(),
     })
     .where(eq(cars.id, carId));

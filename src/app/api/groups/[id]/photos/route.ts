@@ -1,10 +1,9 @@
-import { asc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { collectionGroups, photos } from "@/lib/db/schema";
+import { collectionGroups } from "@/lib/db/schema";
 import { jsonError, jsonOk } from "@/lib/api";
 import { requireAdmin } from "@/lib/auth";
-import { getStorage } from "@/lib/storage/local-disk";
-import { extFromMime, validateImageBuffer } from "@/lib/storage/validate";
+import { deletePhoto, uploadPhoto } from "@/lib/photos";
 
 export async function POST(
   req: Request,
@@ -24,52 +23,25 @@ export async function POST(
   if (!file || !(file instanceof File)) {
     return jsonError("No file provided", 400);
   }
-  const buffer = Buffer.from(await file.arrayBuffer());
-  const validation = validateImageBuffer(buffer);
-  if (!validation.valid || !validation.mime) {
-    return jsonError(validation.error ?? "Invalid image", 400);
-  }
 
-  const storage = getStorage();
-  const ext = extFromMime(validation.mime);
-  const { storageKey, thumbnailKey } = await storage.save(buffer, ext);
-
-  const existing = await db
-    .select()
-    .from(photos)
-    .where(eq(photos.groupId, groupId));
-  const sortOrder = existing.length;
-
-  const [photo] = await db
-    .insert(photos)
-    .values({ groupId, storageKey, thumbnailKey, sortOrder })
-    .returning();
-
-  return jsonOk(
-    {
-      ...photo,
-      url: storage.getUrl(storageKey),
-      thumbnailUrl: storage.getUrl(thumbnailKey),
-    },
-    { status: 201 },
-  );
+  const result = await uploadPhoto({ kind: "group", id: groupId }, file);
+  if (!result.ok) return jsonError(result.error, result.status);
+  return jsonOk(result.photo, { status: result.status });
 }
 
-export async function DELETE(req: Request) {
+export async function DELETE(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
   const session = await requireAdmin();
   if (!session) return jsonError("Unauthorized", 401);
+  const { id } = await params;
+  const groupId = parseInt(id, 10);
   const { searchParams } = new URL(req.url);
   const photoId = parseInt(searchParams.get("photoId") ?? "", 10);
   if (Number.isNaN(photoId)) return jsonError("photoId required", 400);
 
-  const photo = await db.query.photos.findFirst({
-    where: eq(photos.id, photoId),
-  });
-  if (!photo || !photo.groupId) return jsonError("Not found", 404);
-
-  const storage = getStorage();
-  await storage.delete(photo.storageKey);
-  if (photo.thumbnailKey) await storage.delete(photo.thumbnailKey);
-  await db.delete(photos).where(eq(photos.id, photoId));
-  return jsonOk({ ok: true });
+  const result = await deletePhoto({ kind: "group", id: groupId }, photoId);
+  if (!result) return jsonError("Not found", 404);
+  return jsonOk(result);
 }

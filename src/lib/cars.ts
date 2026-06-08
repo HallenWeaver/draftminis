@@ -1,7 +1,12 @@
 import { and, asc, count, desc, eq, like, or, sql } from "drizzle-orm";
+import { cache } from "react";
 import { db } from "./db";
 import { cars, collectionGroupCars, collectionGroups, photos } from "./db/schema";
 import { getStorage } from "./storage/local-disk";
+import {
+  loadFirstPhotosByCarIds,
+  mapPhotosToJson,
+} from "./photos";
 
 export function normalizeColor(
   value: string | null | undefined,
@@ -15,7 +20,6 @@ export function carToJson(
   car: typeof cars.$inferSelect,
   carPhotos: (typeof photos.$inferSelect)[] = [],
 ) {
-  const storage = getStorage();
   return {
     id: car.id,
     diecastBrand: car.diecastBrand,
@@ -29,20 +33,11 @@ export function carToJson(
     scale: car.scale,
     castingName: car.castingName,
     notes: car.notes,
-    photos: carPhotos.map((p) => ({
-      id: p.id,
-      storageKey: p.storageKey,
-      thumbnailKey: p.thumbnailKey,
-      sortOrder: p.sortOrder,
-      url: storage.getUrl(p.storageKey),
-      thumbnailUrl: p.thumbnailKey
-        ? storage.getUrl(p.thumbnailKey)
-        : storage.getUrl(p.storageKey),
-    })),
+    photos: mapPhotosToJson(carPhotos),
   };
 }
 
-export async function getCarWithPhotos(id: number) {
+export const getCarWithPhotos = cache(async (id: number) => {
   const car = await db.query.cars.findFirst({ where: eq(cars.id, id) });
   if (!car) return null;
   const carPhotos = await db
@@ -63,7 +58,7 @@ export async function getCarWithPhotos(id: number) {
     )
     .where(eq(collectionGroupCars.carId, id));
   return { ...carToJson(car, carPhotos), groups };
-}
+});
 
 export async function deleteCarFully(id: number) {
   const storage = getStorage();
@@ -152,17 +147,11 @@ export async function listCarsPaginated(
     .limit(limit)
     .offset(offset);
 
-  const result = [];
-  for (const car of rows) {
-    const carPhotos = await db
-      .select()
-      .from(photos)
-      .where(eq(photos.carId, car.id))
-      .orderBy(asc(photos.sortOrder))
-      .limit(1);
-    result.push(carToJson(car, carPhotos));
-  }
-  return { items: result, total };
+  const photoMap = await loadFirstPhotosByCarIds(rows.map((c) => c.id));
+  const items = rows.map((car) =>
+    carToJson(car, photoMap.get(car.id) ?? []),
+  );
+  return { items, total };
 }
 
 export async function getRandomCarIds(count: number): Promise<number[]> {
@@ -171,5 +160,10 @@ export async function getRandomCarIds(count: number): Promise<number[]> {
     .from(cars)
     .orderBy(sql`RANDOM()`)
     .limit(count);
+  return rows.map((r) => r.id);
+}
+
+export async function getAllCarIds(): Promise<number[]> {
+  const rows = await db.select({ id: cars.id }).from(cars);
   return rows.map((r) => r.id);
 }

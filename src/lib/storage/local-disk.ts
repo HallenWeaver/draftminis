@@ -4,6 +4,16 @@ import sharp from "sharp";
 import { v4 as uuidv4 } from "uuid";
 import type { StorageAdapter } from "./types";
 
+async function orientImage(buffer: Buffer): Promise<Buffer> {
+  return sharp(buffer).rotate().toBuffer();
+}
+
+async function makeThumbnail(oriented: Buffer): Promise<Buffer> {
+  return sharp(oriented)
+    .resize(400, 400, { fit: "cover", position: "centre" })
+    .toBuffer();
+}
+
 export class LocalDiskStorageAdapter implements StorageAdapter {
   constructor(private basePath: string) {}
 
@@ -24,14 +34,22 @@ export class LocalDiskStorageAdapter implements StorageAdapter {
     await this.ensureDir();
     const storageKey = `${uuidv4()}.${ext}`;
     const thumbnailKey = `${uuidv4()}_thumb.${ext}`;
-    // Apply EXIF orientation (common on mobile camera photos).
-    const oriented = await sharp(buffer).rotate().toBuffer();
+    const oriented = await orientImage(buffer);
     await fs.writeFile(this.resolve(storageKey), oriented);
-    const thumb = await sharp(oriented)
-      .resize(400, 400, { fit: "cover", position: "centre" })
-      .toBuffer();
+    const thumb = await makeThumbnail(oriented);
     await fs.writeFile(this.resolve(thumbnailKey), thumb);
     return { storageKey, thumbnailKey };
+  }
+
+  async reprocessPhoto(storageKey: string, thumbnailKey: string | null) {
+    const buffer = await this.read(storageKey);
+    if (!buffer) throw new Error("File not found");
+    const oriented = await orientImage(buffer);
+    await this.writeRaw(storageKey, oriented);
+    if (thumbnailKey) {
+      const thumb = await makeThumbnail(oriented);
+      await this.writeRaw(thumbnailKey, thumb);
+    }
   }
 
   async writeRaw(key: string, buffer: Buffer) {

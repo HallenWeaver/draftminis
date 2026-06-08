@@ -1,9 +1,10 @@
-import { asc, eq, inArray } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { db } from "@/lib/db";
-import { cars, photos } from "@/lib/db/schema";
-import { carToJson, getRandomCarIds } from "@/lib/cars";
+import { cars } from "@/lib/db/schema";
+import { carToJson, getAllCarIds, getRandomCarIds } from "@/lib/cars";
 import { jsonOk } from "@/lib/api";
+import { loadFirstPhotosByCarIds } from "@/lib/photos";
 
 export const dynamic = "force-dynamic";
 
@@ -16,8 +17,7 @@ export async function GET(req: Request) {
   const refresh = searchParams.get("refresh") === "1";
   const cookieStore = await cookies();
 
-  const allRows = await db.select({ id: cars.id }).from(cars);
-  const allCarIds = allRows.map((r) => r.id);
+  const allCarIds = await getAllCarIds();
   const cap = Math.min(FEATURED_COUNT, allCarIds.length);
 
   if (allCarIds.length === 0) {
@@ -42,7 +42,6 @@ export async function GET(req: Request) {
   if (refresh || ids.length === 0) {
     ids = await getRandomCarIds(cap);
   } else {
-    // Include cars added since the cookie was set (without reshuffling the rest).
     const featured = new Set(ids);
     for (const id of allCarIds) {
       if (!featured.has(id) && ids.length < cap) {
@@ -55,20 +54,16 @@ export async function GET(req: Request) {
     return jsonOk({ items: [] });
   }
 
-  const rows = await db.select().from(cars).where(inArray(cars.id, ids));
+  const displayIds = ids.slice(0, FEATURED_COUNT);
+  const rows = await db.select().from(cars).where(inArray(cars.id, displayIds));
   const rowById = new Map(rows.map((r) => [r.id, r]));
+  const photoMap = await loadFirstPhotosByCarIds(displayIds);
 
   const items = [];
-  for (const id of ids.slice(0, FEATURED_COUNT)) {
+  for (const id of displayIds) {
     const car = rowById.get(id);
     if (!car) continue;
-    const carPhotos = await db
-      .select()
-      .from(photos)
-      .where(eq(photos.carId, car.id))
-      .orderBy(asc(photos.sortOrder))
-      .limit(1);
-    items.push(carToJson(car, carPhotos));
+    items.push(carToJson(car, photoMap.get(car.id) ?? []));
   }
 
   const response = jsonOk({ items });

@@ -89,13 +89,13 @@ export function AdminCarsList() {
 
   return (
     <div className="space-y-4">
-      <div className="relative max-w-md">
+      <div className="relative w-full max-w-md">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Search brand, make, model, series, color…"
-          className="pl-9 pr-9"
+          className="min-h-11 pl-9 pr-9"
           aria-label="Search cars"
         />
         {input && (
@@ -172,12 +172,22 @@ export function AdminCarsList() {
                       {car.color ?? "—"}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Link
-                        href={`/admin/cars/${car.id}`}
-                        className="text-primary hover:underline"
-                      >
-                        Edit
-                      </Link>
+                      <div className="flex items-center justify-end gap-3">
+                        <Link
+                          href={`/cars/${car.id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-primary hover:underline"
+                        >
+                          View
+                        </Link>
+                        <Link
+                          href={`/admin/cars/${car.id}`}
+                          className="text-primary hover:underline"
+                        >
+                          Edit
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 ))}

@@ -4,6 +4,10 @@ import Link from "next/link";
 import { count } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { cars, collectionGroups } from "@/lib/db/schema";
+import {
+  getCarsMissingPhotos,
+  getRecentlyUpdatedCars,
+} from "@/lib/admin-dashboard";
 import { AdminExportButton } from "@/components/admin-export-button";
 import { AdminImportButton } from "@/components/admin-import-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,6 +20,10 @@ export default async function AdminDashboardPage() {
   const [{ groupCount }] = await db
     .select({ groupCount: count() })
     .from(collectionGroups);
+  const [recentCars, missingPhotoCars] = await Promise.all([
+    getRecentlyUpdatedCars(8),
+    getCarsMissingPhotos(12),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -50,6 +58,76 @@ export default async function AdminDashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      {recentCars.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Recently updated</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y divide-border">
+              {recentCars.map((car) => (
+                <li
+                  key={car.id}
+                  className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">
+                      {car.make} {car.model}
+                    </p>
+                    <p className="truncate text-sm text-muted-foreground">
+                      {car.diecastBrand}
+                    </p>
+                  </div>
+                  <Link
+                    href={`/admin/cars/${car.id}`}
+                    className="shrink-0 text-sm text-primary hover:underline"
+                  >
+                    Edit
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+
+      {missingPhotoCars.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Missing photos</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Cars with no photos uploaded yet
+            </p>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y divide-border">
+              {missingPhotoCars.map((car) => (
+                <li
+                  key={car.id}
+                  className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">
+                      {car.make} {car.model}
+                    </p>
+                    <p className="truncate text-sm text-muted-foreground">
+                      {car.diecastBrand}
+                    </p>
+                  </div>
+                  <Link
+                    href={`/admin/cars/${car.id}`}
+                    className="shrink-0 text-sm text-primary hover:underline"
+                  >
+                    Edit
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardHeader>
           <CardTitle>Backup & restore</CardTitle>

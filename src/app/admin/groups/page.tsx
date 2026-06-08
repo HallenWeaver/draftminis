@@ -4,17 +4,12 @@ import Link from "next/link";
 import { desc } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { collectionGroups } from "@/lib/db/schema";
+import { groupTypeLabel } from "@/lib/group-types";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Groups" };
-
-const TYPE_LABELS: Record<string, string> = {
-  pack: "Pack",
-  bundle: "Bundle",
-  theme_set: "Theme set",
-};
 
 export default async function AdminGroupsPage() {
   const session = await auth();
@@ -55,7 +50,7 @@ export default async function AdminGroupsPage() {
                 >
                   <td className="px-4 py-3">{g.name}</td>
                   <td className="px-4 py-3">
-                    {TYPE_LABELS[g.groupType] ?? g.groupType}
+                    {groupTypeLabel(g.groupType)}
                   </td>
                   <td className="px-4 py-3">{g.diecastBrand}</td>
                   <td className="px-4 py-3 text-right">

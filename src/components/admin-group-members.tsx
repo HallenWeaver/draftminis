@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 
 export function AdminGroupMembers({
   groupId,
@@ -14,11 +16,13 @@ export function AdminGroupMembers({
 }) {
   const router = useRouter();
   const [carId, setCarId] = useState("");
+  const [error, setError] = useState("");
   const memberIds = new Set(members.map((m) => m.id));
   const available = allCars.filter((c) => !memberIds.has(c.id));
 
   const add = async () => {
     if (!carId) return;
+    setError("");
     const res = await fetch(`/api/groups/${groupId}/cars`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -27,21 +31,29 @@ export function AdminGroupMembers({
     if (res.ok) {
       router.refresh();
       setCarId("");
+    } else {
+      setError("Could not add car");
     }
   };
 
   const remove = async (id: number) => {
+    setError("");
     const res = await fetch(`/api/groups/${groupId}/cars?carId=${id}`, {
       method: "DELETE",
     });
-    if (res.ok) router.refresh();
+    if (res.ok) {
+      router.refresh();
+    } else {
+      setError("Could not remove car");
+    }
   };
 
   return (
     <div className="space-y-4">
+      {error && <p className="text-sm text-red-500">{error}</p>}
       <div className="flex gap-2">
-        <select
-          className="flex-1 rounded border border-border bg-input px-2 py-1.5 text-sm"
+        <Select
+          className="flex-1"
           value={carId}
           onChange={(e) => setCarId(e.target.value)}
         >
@@ -51,14 +63,10 @@ export function AdminGroupMembers({
               {c.make} {c.model}
             </option>
           ))}
-        </select>
-        <button
-          type="button"
-          onClick={add}
-          className="rounded bg-primary px-3 py-1.5 text-sm text-primary-foreground"
-        >
+        </Select>
+        <Button type="button" size="sm" onClick={add}>
           Add
-        </button>
+        </Button>
       </div>
       <ul className="space-y-2">
         {members.map((m) => (

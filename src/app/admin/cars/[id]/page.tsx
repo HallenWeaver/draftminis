@@ -1,5 +1,6 @@
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
+import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { cars } from "@/lib/db/schema";
@@ -36,11 +37,21 @@ export default async function EditCarPage({
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-bold">
           Edit {car.make} {car.model}
         </h1>
-        <DeleteCarButton carId={carId} />
+        <div className="flex items-center gap-3">
+          <Link
+            href={`/cars/${carId}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-primary hover:underline"
+          >
+            View on site
+          </Link>
+          <DeleteCarButton carId={carId} />
+        </div>
       </div>
       <AdminCarForm
         bodyTypes={bodyTypes}

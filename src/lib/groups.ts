@@ -1,4 +1,5 @@
 import { and, asc, count, desc, eq, like } from "drizzle-orm";
+import { cache } from "react";
 import { db } from "./db";
 import {
   cars,
@@ -7,14 +8,20 @@ import {
   photos,
 } from "./db/schema";
 import { carToJson } from "./cars";
-import { getStorage } from "./storage/local-disk";
 import type { GroupType } from "./db/schema";
+import {
+  loadFirstPhotosByCarIds,
+  loadFirstPhotosByGroupIds,
+  mapPhotosToJson,
+} from "./photos";
+import { getStorage } from "./storage/local-disk";
+
+export { GROUP_TYPE_LABELS, groupTypeLabel } from "./group-types";
 
 export function groupToJson(
   group: typeof collectionGroups.$inferSelect,
   groupPhotos: (typeof photos.$inferSelect)[] = [],
 ) {
-  const storage = getStorage();
   return {
     id: group.id,
     name: group.name,
@@ -22,20 +29,11 @@ export function groupToJson(
     diecastBrand: group.diecastBrand,
     releaseYear: group.releaseYear,
     notes: group.notes,
-    photos: groupPhotos.map((p) => ({
-      id: p.id,
-      storageKey: p.storageKey,
-      thumbnailKey: p.thumbnailKey,
-      sortOrder: p.sortOrder,
-      url: storage.getUrl(p.storageKey),
-      thumbnailUrl: p.thumbnailKey
-        ? storage.getUrl(p.thumbnailKey)
-        : storage.getUrl(p.storageKey),
-    })),
+    photos: mapPhotosToJson(groupPhotos),
   };
 }
 
-export async function getGroupWithDetails(id: number) {
+export const getGroupWithDetails = cache(async (id: number) => {
   const group = await db.query.collectionGroups.findFirst({
     where: eq(collectionGroups.id, id),
   });
@@ -50,18 +48,15 @@ export async function getGroupWithDetails(id: number) {
     .from(collectionGroupCars)
     .innerJoin(cars, eq(collectionGroupCars.carId, cars.id))
     .where(eq(collectionGroupCars.groupId, id));
-  const members = [];
-  for (const { car } of memberRows) {
-    const carPhotos = await db
-      .select()
-      .from(photos)
-      .where(eq(photos.carId, car.id))
-      .orderBy(asc(photos.sortOrder))
-      .limit(1);
-    members.push(carToJson(car, carPhotos));
-  }
+
+  const carIds = memberRows.map(({ car }) => car.id);
+  const photoMap = await loadFirstPhotosByCarIds(carIds);
+  const members = memberRows.map(({ car }) =>
+    carToJson(car, photoMap.get(car.id) ?? []),
+  );
+
   return { ...groupToJson(group, groupPhotos), cars: members };
-}
+});
 
 export function buildGroupFilters(searchParams: URLSearchParams) {
   const conditions = [];
@@ -100,16 +95,10 @@ export async function listGroupsPaginated(
     .limit(limit)
     .offset(offset);
 
-  const items = [];
-  for (const group of rows) {
-    const groupPhotos = await db
-      .select()
-      .from(photos)
-      .where(eq(photos.groupId, group.id))
-      .orderBy(asc(photos.sortOrder))
-      .limit(1);
-    items.push(groupToJson(group, groupPhotos));
-  }
+  const photoMap = await loadFirstPhotosByGroupIds(rows.map((g) => g.id));
+  const items = rows.map((group) =>
+    groupToJson(group, photoMap.get(group.id) ?? []),
+  );
   return { items, total };
 }
 

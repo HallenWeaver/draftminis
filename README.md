@@ -67,13 +67,9 @@ A local-first web catalog for your diecast collection. Public visitors can brows
 - SQLite database: `data/draftminis.db`
 - Uploaded images: `storage/uploads/`
 
-## Backup
-
-In the admin dashboard, use **Download backup** to export a ZIP with `export.json` and all images.
-
 ## Deploy to Fly.io
 
-The app runs as a single Fly Machine with a persistent volume (SQLite + uploads). Use a **US region** (default `ewr`) for lower cost.
+The app runs as a single Fly Machine with a persistent volume (SQLite + uploads). Production app: **`draftminis`** at [https://draftminis.fly.dev](https://draftminis.fly.dev). Use a **US region** (default `ewr`) for lower cost.
 
 ### Prerequisites
 
@@ -119,7 +115,7 @@ The app runs as a single Fly Machine with a persistent volume (SQLite + uploads)
 
    (Replace with your custom domain if you add one later.)
 
-5. **Deploy**:
+5. **Deploy** (manual, or use continuous deployment below):
 
    ```bash
    fly deploy
@@ -131,16 +127,123 @@ The app runs as a single Fly Machine with a persistent volume (SQLite + uploads)
    fly ssh console -C "npm run db:seed"
    ```
 
-### Custom domain
+### Continuous deployment
+
+Pushes to the `main` branch deploy automatically via GitHub Actions (`.github/workflows/deploy.yml`).
+
+**One-time setup:**
+
+1. Create a Fly deploy token scoped to the app:
+
+   ```bash
+   fly tokens create deploy -x 999999h
+   ```
+
+2. In GitHub → **Settings** → **Secrets and variables** → **Actions**, add repository secret:
+
+   | Name | Value |
+   |------|-------|
+   | `FLY_API_TOKEN` | Token from step 1 |
+
+3. Merge to `main` — the workflow runs `flyctl deploy --remote-only` using the app defined in `fly.toml`.
+
+**Verify a deploy:** open the **Actions** tab on GitHub, or check the app after push:
 
 ```bash
-fly certs add yourdomain.com
+fly status
+curl -sI https://draftminis.fly.dev | head -1
 ```
 
-Then point DNS at Fly and update `AUTH_URL` + Google OAuth redirect to match.
+**Manual deploy** (if CI is disabled or you need a hotfix without pushing):
+
+```bash
+fly deploy
+```
+
+**Token rotation:** create a new deploy token, update the GitHub secret, then revoke the old token in the [Fly dashboard](https://fly.io/dashboard).
+
+### Custom domain
+
+1. **Add the certificate** on Fly:
+
+   ```bash
+   fly certs add yourdomain.com
+   fly certs add www.yourdomain.com   # optional
+   ```
+
+2. **Configure DNS** at your registrar. Fly prints the required records after `fly certs add`. Typical options:
+
+   - **A/AAAA records** — point `@` (and `www` if used) to the IPs shown by `fly certs show yourdomain.com`
+   - **CNAME** — some registrars allow `CNAME` on `@` to `<app>.fly.dev`; follow Fly’s output for your app
+
+3. **Wait for issuance** (often a few minutes, up to an hour):
+
+   ```bash
+   fly certs show yourdomain.com
+   ```
+
+   Status should show **Ready** when DNS is correct.
+
+4. **Update app secrets** so Auth.js uses the new URL:
+
+   ```bash
+   fly secrets set AUTH_URL="https://yourdomain.com"
+   ```
+
+5. **Update Google OAuth** — in Google Cloud Console → Credentials → your OAuth client, add the production redirect URI:
+
+   ```
+   https://yourdomain.com/api/auth/callback/google
+   ```
+
+   Remove or keep the old `*.fly.dev` URI if you still want fallback access.
+
+6. **Redeploy** (or wait for the next push to `main`) so the machine picks up the new `AUTH_URL`.
+
+7. **Verify** — sign in at `https://yourdomain.com/admin` and confirm public pages load over HTTPS.
+
+### Backup & restore
+
+The app does **not** run scheduled backups automatically. Use these operational practices:
+
+**Recommended frequency**
+
+- **Before major changes** — bulk imports, large photo uploads, or schema-affecting deploys
+- **Monthly minimum** — even if the collection is stable
+- **After adding many cars** — export so you have a restorable checkpoint
+
+**Logical backup (recommended)**
+
+1. Sign in to [admin](https://draftminis.fly.dev/admin)
+2. On the dashboard, click **Download backup**
+3. Store the ZIP somewhere safe (local disk, cloud drive)
+
+The ZIP contains `export.json` (schema version 1) and an `images/` folder — the same format used for restore.
+
+**Volume snapshot (optional, block-level)**
+
+For a point-in-time copy of the entire `/data` volume (SQLite + uploads):
+
+```bash
+fly volumes list
+fly volumes snapshots create <volume_id>
+fly volumes snapshots list <volume_id>
+```
+
+Volume snapshots are useful for disaster recovery on Fly but are **not** a substitute for a ZIP export you can inspect and import elsewhere. Prefer **Download backup** for restorable, portable backups.
+
+**Restore from ZIP (full replace)**
+
+Import **replaces the entire collection** on the target environment.
+
+1. **Export production first** if restoring to the live site — you cannot undo an import
+2. Sign in to admin on the target environment
+3. Click **Import backup**, choose the ZIP, and confirm the replace warning
+4. Wait for the success message, then spot-check cars and photos
+
+To clone production locally: import the production ZIP into a local dev instance (after `db:migrate`).
 
 ### Notes
 
-- Keep **one machine** running (`min_machines_running = 1`) — SQLite does not support multiple writers.
-- Backups: use **Download backup** in the admin dashboard, or snapshot the Fly volume.
+- Keep **one machine** running (`min_machines_running = 1` in `fly.toml`) — SQLite does not support multiple writers.
 - Estimated cost: ~$5–8 USD/month (1 shared CPU, 1 GB RAM, 10 GB volume; `ewr` region).

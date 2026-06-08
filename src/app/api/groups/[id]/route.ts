@@ -6,6 +6,8 @@ import { getGroupWithDetails, deleteGroupFully } from "@/lib/groups";
 import { requireAdmin } from "@/lib/auth";
 import { z } from "zod";
 
+import { mergePatch } from "@/lib/patch";
+
 const groupPatchSchema = z.object({
   name: z.string().min(1).optional(),
   groupType: z.enum(["pack", "bundle", "theme_set"]).optional(),
@@ -44,15 +46,7 @@ export async function PATCH(
   await db
     .update(collectionGroups)
     .set({
-      name: parsed.data.name ?? existing.name,
-      groupType: parsed.data.groupType ?? existing.groupType,
-      diecastBrand: parsed.data.diecastBrand ?? existing.diecastBrand,
-      releaseYear:
-        parsed.data.releaseYear !== undefined
-          ? parsed.data.releaseYear
-          : existing.releaseYear,
-      notes:
-        parsed.data.notes !== undefined ? parsed.data.notes : existing.notes,
+      ...mergePatch(existing, parsed.data),
       updatedAt: new Date().toISOString(),
     })
     .where(eq(collectionGroups.id, groupId));

@@ -7,11 +7,11 @@ import { cn } from "@/lib/utils";
 export const metadata = { title: "Admin" };
 
 const navLinks = [
-  { href: "/admin", label: "Dashboard", exact: true },
-  { href: "/admin/cars", label: "Cars" },
-  { href: "/admin/cars/new", label: "Add car" },
-  { href: "/admin/groups", label: "Groups" },
-  { href: "/admin/groups/new", label: "Add group" },
+  { href: "/admin", label: "Dashboard", mobileNav: true },
+  { href: "/admin/cars", label: "Cars", mobileNav: true },
+  { href: "/admin/cars/new", label: "Add car", mobileNav: false },
+  { href: "/admin/groups", label: "Groups", mobileNav: true },
+  { href: "/admin/groups/new", label: "Add group", mobileNav: false },
 ];
 
 export default async function AdminLayout({
@@ -23,30 +23,34 @@ export default async function AdminLayout({
   return (
     <div className="space-y-6">
       {session?.user && (
-        <nav className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius)] border border-border bg-card px-4 py-3">
-          <div className="flex flex-wrap gap-1">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  "rounded-[calc(var(--radius)-2px)] px-3 py-1.5 text-sm transition-colors hover:bg-secondary hover:text-primary",
-                )}
-              >
-                {link.label}
-              </Link>
-            ))}
+        <nav className="rounded-[var(--radius)] border border-border bg-card px-4 py-3">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div className="-mx-1 flex gap-1 overflow-x-auto pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:pb-0">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={cn(
+                    "inline-flex min-h-11 shrink-0 items-center rounded-[calc(var(--radius)-2px)] px-4 py-2.5 text-sm transition-colors hover:bg-secondary hover:text-primary",
+                    !link.mobileNav && "hidden md:inline-flex",
+                  )}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+            <form
+              action={async () => {
+                "use server";
+                await signOut({ redirectTo: "/" });
+              }}
+              className="shrink-0"
+            >
+              <Button type="submit" variant="ghost" size="sm" className="min-h-11">
+                Sign out ({session.user.email})
+              </Button>
+            </form>
           </div>
-          <form
-            action={async () => {
-              "use server";
-              await signOut({ redirectTo: "/" });
-            }}
-          >
-            <Button type="submit" variant="ghost" size="sm">
-              Sign out ({session.user.email})
-            </Button>
-          </form>
         </nav>
       )}
       {children}

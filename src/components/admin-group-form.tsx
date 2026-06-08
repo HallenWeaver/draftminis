@@ -3,12 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { GroupType } from "@/lib/db/schema";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AdminFormActions } from "@/components/admin-form-actions";
 
 export interface GroupFormData {
   id?: number;
@@ -63,7 +63,7 @@ export function AdminGroupForm({ initial }: { initial?: GroupFormData }) {
         <CardTitle>{initial?.id ? "Edit group" : "Add group"}</CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={submit} className="grid gap-4">
+        <form onSubmit={submit} className="grid gap-4 pb-20 md:pb-0">
           <Field label="Name">
             <Input
               value={form.name}
@@ -114,9 +114,7 @@ export function AdminGroupForm({ initial }: { initial?: GroupFormData }) {
             />
           </Field>
           {error && <p className="text-sm text-red-500">{error}</p>}
-          <Button type="submit" disabled={saving}>
-            {saving ? "Saving…" : "Save"}
-          </Button>
+          <AdminFormActions saving={saving} />
         </form>
       </CardContent>
     </Card>

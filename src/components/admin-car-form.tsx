@@ -2,12 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AdminFormActions } from "@/components/admin-form-actions";
 import { BODY_TYPES, sortBodyTypes } from "@/lib/body-types";
 
 export interface CarFormData {
@@ -82,7 +82,7 @@ export function AdminCarForm({
         <CardTitle>{initial?.id ? "Edit car" : "Add car"}</CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={submit} className="grid gap-4">
+        <form onSubmit={submit} className="grid gap-4 pb-20 md:pb-0">
           <Field label="Diecast brand">
             <Input
               value={form.diecastBrand}
@@ -185,9 +185,7 @@ export function AdminCarForm({
             />
           </Field>
           {error && <p className="text-sm text-red-500">{error}</p>}
-          <Button type="submit" disabled={saving}>
-            {saving ? "Saving…" : "Save"}
-          </Button>
+          <AdminFormActions saving={saving} />
         </form>
       </CardContent>
     </Card>

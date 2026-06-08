@@ -23,11 +23,17 @@ export function AdminPhotoUpload({
   const router = useRouter();
   const [photos, setPhotos] = useState(initialPhotos);
   const [uploading, setUploading] = useState(false);
+  const [reprocessing, setReprocessing] = useState<number | null>(null);
+  const [error, setError] = useState("");
 
-  const base = entity === "cars" ? `/api/cars/${entityId}/photos` : `/api/groups/${entityId}/photos`;
+  const base =
+    entity === "cars"
+      ? `/api/cars/${entityId}/photos`
+      : `/api/groups/${entityId}/photos`;
 
   const upload = async (file: File) => {
     setUploading(true);
+    setError("");
     const fd = new FormData();
     fd.append("file", file);
     const res = await fetch(base, { method: "POST", body: fd });
@@ -37,7 +43,7 @@ export function AdminPhotoUpload({
       const p = await res.json();
       setPhotos((prev) => [...prev, p]);
     } else {
-      alert("Upload failed");
+      setError("Upload failed");
     }
   };
 
@@ -49,32 +55,85 @@ export function AdminPhotoUpload({
     }
   };
 
+  const reprocess = async (photoId: number) => {
+    if (
+      !confirm(
+        "Re-process EXIF orientation for this photo? This overwrites the stored image.",
+      )
+    ) {
+      return;
+    }
+    setReprocessing(photoId);
+    setError("");
+    const res = await fetch(`${base}/${photoId}/reprocess`, { method: "POST" });
+    setReprocessing(null);
+    if (res.ok) {
+      const p = await res.json();
+      setPhotos((prev) =>
+        prev.map((x) =>
+          x.id === photoId
+            ? {
+                ...x,
+                url: p.url,
+                thumbnailUrl: p.thumbnailUrl ?? x.thumbnailUrl,
+              }
+            : x,
+        ),
+      );
+      router.refresh();
+    } else {
+      setError("Re-process failed");
+    }
+  };
+
   return (
     <div className="space-y-4">
-      <label className="inline-block cursor-pointer rounded border border-dashed border-border px-4 py-2 text-sm hover:border-primary">
+      {error && <p className="text-sm text-red-500">{error}</p>}
+      <label className="flex min-h-11 w-full cursor-pointer items-center justify-center rounded border border-dashed border-border px-4 py-3 text-sm hover:border-primary">
         {uploading ? "Uploading…" : "Upload photo"}
         <input
           type="file"
           accept="image/*"
+          capture="environment"
           className="hidden"
           disabled={uploading}
           onChange={(e) => {
             const f = e.target.files?.[0];
             if (f) upload(f);
+            e.target.value = "";
           }}
         />
       </label>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {photos.map((p) => (
-          <div key={p.id} className="relative aspect-square overflow-hidden rounded border border-border">
-            <Image src={p.thumbnailUrl} alt="" fill className="object-cover" unoptimized />
-            <button
-              type="button"
-              onClick={() => remove(p.id)}
-              className="absolute right-1 top-1 rounded bg-black/70 px-2 py-0.5 text-xs text-white"
-            >
-              Remove
-            </button>
+          <div
+            key={p.id}
+            className="relative aspect-square overflow-hidden rounded border border-border"
+          >
+            <Image
+              src={p.thumbnailUrl}
+              alt=""
+              fill
+              className="object-cover"
+              unoptimized
+            />
+            <div className="absolute inset-x-1 bottom-1 flex flex-col gap-1">
+              <button
+                type="button"
+                onClick={() => reprocess(p.id)}
+                disabled={reprocessing === p.id}
+                className="min-h-8 rounded bg-black/70 px-2 py-1 text-xs text-white disabled:opacity-50"
+              >
+                {reprocessing === p.id ? "Processing…" : "Re-process"}
+              </button>
+              <button
+                type="button"
+                onClick={() => remove(p.id)}
+                className="min-h-8 rounded bg-black/70 px-2 py-1 text-xs text-white"
+              >
+                Remove
+              </button>
+            </div>
           </div>
         ))}
       </div>

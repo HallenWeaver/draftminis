@@ -2,13 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Package } from "lucide-react";
 import type { GroupType } from "@/lib/db/schema";
+import { GROUP_TYPE_LABELS } from "@/lib/group-types";
 import { Badge } from "@/components/ui/badge";
-
-const TYPE_LABELS: Record<GroupType, string> = {
-  pack: "Pack",
-  bundle: "Bundle",
-  theme_set: "Theme set",
-};
 
 export interface GroupCardData {
   id: number;
@@ -43,7 +38,7 @@ export function GroupCard({ group }: { group: GroupCardData }) {
             <span className="text-xs">No photo</span>
           </div>
         )}
-        <Badge className="absolute left-2 top-2">{TYPE_LABELS[group.groupType]}</Badge>
+        <Badge className="absolute left-2 top-2">{GROUP_TYPE_LABELS[group.groupType]}</Badge>
       </div>
       <div className="space-y-2 p-3">
         <p className="text-xs text-muted-foreground">{group.diecastBrand}</p>
