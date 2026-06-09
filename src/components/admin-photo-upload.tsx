@@ -23,6 +23,10 @@ export function AdminPhotoUpload({
   const router = useRouter();
   const [photos, setPhotos] = useState(initialPhotos);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{
+    current: number;
+    total: number;
+  } | null>(null);
   const [reprocessing, setReprocessing] = useState<number | null>(null);
   const [error, setError] = useState("");
 
@@ -31,19 +35,33 @@ export function AdminPhotoUpload({
       ? `/api/cars/${entityId}/photos`
       : `/api/groups/${entityId}/photos`;
 
-  const upload = async (file: File) => {
+  const uploadMany = async (files: File[]) => {
     setUploading(true);
     setError("");
-    const fd = new FormData();
-    fd.append("file", file);
-    const res = await fetch(base, { method: "POST", body: fd });
+    let failed = 0;
+
+    for (let i = 0; i < files.length; i++) {
+      setUploadProgress({ current: i + 1, total: files.length });
+      const fd = new FormData();
+      fd.append("file", files[i]);
+      const res = await fetch(base, { method: "POST", body: fd });
+      if (res.ok) {
+        const p = await res.json();
+        setPhotos((prev) => [...prev, p]);
+      } else {
+        failed++;
+      }
+    }
+
     setUploading(false);
-    if (res.ok) {
-      router.refresh();
-      const p = await res.json();
-      setPhotos((prev) => [...prev, p]);
-    } else {
-      setError("Upload failed");
+    setUploadProgress(null);
+    if (files.length - failed > 0) router.refresh();
+    if (failed > 0) {
+      setError(
+        failed === files.length
+          ? "Upload failed"
+          : `${failed} of ${files.length} uploads failed`,
+      );
     }
   };
 
@@ -90,16 +108,18 @@ export function AdminPhotoUpload({
     <div className="space-y-4">
       {error && <p className="text-sm text-red-500">{error}</p>}
       <label className="flex min-h-11 w-full cursor-pointer items-center justify-center rounded border border-dashed border-border px-4 py-3 text-sm hover:border-primary">
-        {uploading ? "Uploading…" : "Upload photo"}
+        {uploadProgress
+          ? `Uploading ${uploadProgress.current} of ${uploadProgress.total}…`
+          : "Upload photos"}
         <input
           type="file"
           accept="image/*"
-          capture="environment"
+          multiple
           className="hidden"
           disabled={uploading}
           onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) upload(f);
+            const files = Array.from(e.target.files ?? []);
+            if (files.length > 0) uploadMany(files);
             e.target.value = "";
           }}
         />
