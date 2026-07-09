@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Car } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { formatComposedColor } from "@/lib/car-colors";
+import { formatCarCardTitle } from "@/lib/car-display";
 import type { AppLocale } from "@/i18n/routing";
 import { Badge } from "@/components/ui/badge";
 
@@ -19,6 +20,7 @@ export interface CarCardData {
   colorFinish?: string | null;
   colorName?: string | null;
   productSeries?: string | null;
+  castingName?: string | null;
   releaseYear?: number | null;
   photos: { thumbnailUrl: string }[];
 }
@@ -27,6 +29,7 @@ export function CarCard({ car }: { car: CarCardData }) {
   const locale = useLocale() as AppLocale;
   const t = useTranslations("card");
   const tBody = useTranslations("bodyTypes");
+  const title = formatCarCardTitle(car);
   const thumb = car.photos[0]?.thumbnailUrl;
   const composedColor = formatComposedColor(
     locale,
@@ -56,7 +59,7 @@ export function CarCard({ car }: { car: CarCardData }) {
         {thumb ? (
           <Image
             src={thumb}
-            alt={`${car.make} ${car.model}`}
+            alt={title}
             fill
             className="object-cover transition-transform duration-300 group-hover:scale-105"
             sizes="(max-width: 768px) 50vw, 25vw"
@@ -74,7 +77,7 @@ export function CarCard({ car }: { car: CarCardData }) {
           {car.diecastBrand}
         </Badge>
         <p className="font-heading font-semibold leading-tight text-card-foreground">
-          {car.make} {car.model}
+          {title}
         </p>
         {subtitle && (
           <p className="text-xs text-muted-foreground">{subtitle}</p>
