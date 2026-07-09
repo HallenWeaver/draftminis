@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -40,8 +40,11 @@ export function AdminCarsList() {
   const [input, setInput] = useState(query);
   const [results, setResults] = useState<CarsResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const pushedQueryRef = useRef(query);
 
   useEffect(() => {
+    if (query === pushedQueryRef.current) return;
+    pushedQueryRef.current = query;
     setInput(query);
   }, [query]);
 
@@ -49,6 +52,7 @@ export function AdminCarsList() {
     const timer = setTimeout(() => {
       const trimmed = input.trim();
       if (trimmed === query) return;
+      pushedQueryRef.current = trimmed;
       const params = new URLSearchParams(searchParams.toString());
       if (trimmed) params.set("q", trimmed);
       else params.delete("q");
@@ -85,6 +89,7 @@ export function AdminCarsList() {
 
   const clearSearch = () => {
     setInput("");
+    pushedQueryRef.current = "";
     const params = new URLSearchParams(searchParams.toString());
     params.delete("q");
     params.delete("page");
