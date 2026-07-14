@@ -78,7 +78,7 @@ export default async function GroupDetailPage({
   return (
     <article className="space-y-8">
       <Link
-        href="/"
+        href="/collection"
         className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-primary"
       >
         <ChevronLeft className="h-4 w-4" />

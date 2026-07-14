@@ -1,6 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
-import { HomePage } from "@/components/home-page";
-import { HeroSection } from "@/components/hero-section";
+import { LandingPage } from "@/components/landing-page";
 import { routing } from "@/i18n/routing";
 
 type Props = {
@@ -15,10 +14,5 @@ export default async function Page({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return (
-    <div>
-      <HeroSection />
-      <HomePage />
-    </div>
-  );
+  return <LandingPage />;
 }

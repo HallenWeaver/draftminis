@@ -1,0 +1,17 @@
+---
+description: DraftMinis project context — read AGENTS.md before implementing
+alwaysApply: true
+---
+
+# DraftMinis
+
+Personal diecast collection catalog (Next.js 16, SQLite, Fly.io). Live: **draftminis.fly.dev**.
+
+**Before non-trivial work**, read [AGENTS.md](../../AGENTS.md). For depth: `.cursor/skills/draftminis/reference.md`. Backlog: `openspec/ROADMAP.md`.
+
+Quick facts:
+- Public routes: `/pt` (default), `/en`; admin at `/admin` (English)
+- Colors: `color_key` + optional `color_key_secondary` + `color_finish`; filter primary only
+- Card title: `casting_name` ?? `make model`
+- OpenSpec changes via `/opsx-propose` + `/opsx:apply`; skills in `.cursor/skills/openspec-*`
+- Commit only when user asks; minimal diffs; match existing conventions

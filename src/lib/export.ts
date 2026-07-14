@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const EXPORT_SCHEMA_VERSION = 3;
+export const EXPORT_SCHEMA_VERSION = 4;
 
 export const exportPhotoSchema = z.object({
   id: z.number().int().positive(),
@@ -48,13 +48,68 @@ export const exportLinkSchema = z.object({
   car_id: z.number().int().positive(),
 });
 
+export const exportAffiliateProductSchema = z.object({
+  id: z.number().int().positive(),
+  platformId: z.number().int().positive(),
+  category: z.string(),
+  status: z.string(),
+  title: z.string().min(1),
+  description: z.string().nullable().optional(),
+  priceCents: z.number().int().nullable().optional(),
+  originalPriceCents: z.number().int().nullable().optional(),
+  currency: z.string().optional(),
+  imageUrl: z.string().nullable().optional(),
+  affiliateUrl: z.string().min(1),
+  externalProductId: z.string().nullable().optional(),
+  trackingTag: z.string().nullable().optional(),
+  submitterName: z.string().nullable().optional(),
+  submitterEmail: z.string().nullable().optional(),
+  submitterNote: z.string().nullable().optional(),
+  adminNotes: z.string().nullable().optional(),
+  metadataSource: z.string().optional(),
+  lastFetchedAt: z.string().nullable().optional(),
+  lastPriceSyncAt: z.string().nullable().optional(),
+  reviewedAt: z.string().nullable().optional(),
+  createdAt: z.string().optional(),
+  updatedAt: z.string().optional(),
+});
+
+export const exportAffiliateReportSchema = z.object({
+  id: z.number().int().positive(),
+  productId: z.number().int().positive(),
+  reason: z.string(),
+  note: z.string().nullable().optional(),
+  status: z.string(),
+  adminNotes: z.string().nullable().optional(),
+  createdAt: z.string().optional(),
+  resolvedAt: z.string().nullable().optional(),
+});
+
+export const exportAffiliateMetricSnapshotSchema = z.object({
+  id: z.number().int().positive(),
+  platformId: z.number().int().positive(),
+  date: z.string().min(1),
+  clicks: z.number().int(),
+  orders: z.number().int(),
+  revenueCents: z.number().int(),
+  commissionCents: z.number().int(),
+  source: z.string(),
+  rawRef: z.string().nullable().optional(),
+  createdAt: z.string().optional(),
+});
+
 export const exportPayloadSchema = z.object({
-  schema_version: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  schema_version: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
   exported_at: z.string(),
   cars: z.array(exportCarSchema),
   collection_groups: z.array(exportGroupSchema),
   collection_group_cars: z.array(exportLinkSchema),
   photos: z.array(exportPhotoSchema),
+  affiliate_products: z.array(exportAffiliateProductSchema).optional(),
+  affiliate_metric_snapshots: z
+    .array(exportAffiliateMetricSnapshotSchema)
+    .optional(),
+  affiliate_product_reports: z.array(exportAffiliateReportSchema).optional(),
 });
 
 export type ExportPayload = z.infer<typeof exportPayloadSchema>;

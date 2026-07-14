@@ -1,5 +1,8 @@
 import { db } from "@/lib/db";
 import {
+  affiliateMetricSnapshots,
+  affiliateProductReports,
+  affiliateProducts,
   cars,
   collectionGroupCars,
   collectionGroups,
@@ -18,6 +21,9 @@ export async function POST() {
   const allGroups = await db.select().from(collectionGroups);
   const allLinks = await db.select().from(collectionGroupCars);
   const allPhotos = await db.select().from(photos);
+  const allAffiliateProducts = await db.select().from(affiliateProducts);
+  const allAffiliateSnapshots = await db.select().from(affiliateMetricSnapshots);
+  const allAffiliateReports = await db.select().from(affiliateProductReports);
 
   const payload: ExportPayload = {
     schema_version: EXPORT_SCHEMA_VERSION,
@@ -36,6 +42,9 @@ export async function POST() {
       thumbnail_key: p.thumbnailKey,
       sort_order: p.sortOrder,
     })),
+    affiliate_products: allAffiliateProducts,
+    affiliate_metric_snapshots: allAffiliateSnapshots,
+    affiliate_product_reports: allAffiliateReports,
   };
 
   const storage = getStorage();
