@@ -33,6 +33,7 @@ import {
   clampAffiliateMetaField,
   sanitizeOriginalPriceCents,
 } from "./pricing";
+import { escapeLikePattern } from "@/lib/utils";
 
 export type AffiliateProductJson = ReturnType<typeof productToJson>;
 
@@ -97,10 +98,6 @@ export function productToPublicJson(product: AffiliateProductJson) {
 }
 
 export type AffiliateProductPublicJson = ReturnType<typeof productToPublicJson>;
-
-function escapeLikePattern(query: string) {
-  return query.replace(/[%_]/g, "");
-}
 
 async function loadPlatformMap() {
   const platforms = await db.select().from(affiliatePlatforms);

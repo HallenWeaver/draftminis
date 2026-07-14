@@ -68,7 +68,7 @@ export default async function AdminAffiliatesDashboardPage() {
           <CardContent>
             <p className="text-3xl font-bold">{pendingCount}</p>
             <Link
-              href="/admin/affiliates/pending"
+              href="/admin/affiliates?status=pending"
               className="mt-1 block text-xs text-primary hover:underline"
             >
               Review queue

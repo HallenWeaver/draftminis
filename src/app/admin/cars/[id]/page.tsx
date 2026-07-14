@@ -10,7 +10,7 @@ import { getCarWithPhotos } from "@/lib/cars";
 import { listBodyTypeNames } from "@/lib/body-types.server";
 import { listCarColorKeys } from "@/lib/car-colors.server";
 import { listDiecastBrandNames } from "@/lib/diecast-brands.server";
-import { DeleteCarButton } from "@/components/delete-car-button";
+import { AdminDeleteButton } from "@/components/admin-delete-button";
 
 export async function generateMetadata({
   params,
@@ -56,7 +56,12 @@ export default async function EditCarPage({
           >
             View on site
           </Link>
-          <DeleteCarButton carId={carId} />
+          <AdminDeleteButton
+            confirm="Delete this car and all its photos?"
+            endpoint={`/api/cars/${carId}`}
+            redirectTo="/admin/cars"
+            label="Delete car"
+          />
         </div>
       </div>
       <AdminCarForm

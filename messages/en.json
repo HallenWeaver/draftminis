@@ -110,26 +110,6 @@
     "Motorcycle": "Motorcycle",
     "Other": "Other"
   },
-  "colors": {
-    "black": "Black",
-    "gray": "Gray",
-    "white": "White",
-    "silver": "Silver",
-    "red": "Red",
-    "orange": "Orange",
-    "yellow": "Yellow",
-    "gold": "Gold",
-    "green": "Green",
-    "teal": "Teal",
-    "blue": "Blue",
-    "purple": "Purple",
-    "pink": "Pink",
-    "brown": "Brown",
-    "beige": "Beige",
-    "zamac": "ZAMAC",
-    "ivory": "Ivory",
-    "multicolor": "Multicolor"
-  },
   "colorFinishes": {
     "metallic": "Metallic",
     "matte": "Matte",

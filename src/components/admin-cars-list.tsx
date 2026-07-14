@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAdminListSearch } from "@/hooks/use-admin-list-search";
 import { formatComposedColorEn } from "@/lib/car-colors";
 
 type CarRow = {
@@ -32,35 +32,11 @@ type CarsResponse = {
 };
 
 export function AdminCarsList() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const query = searchParams.get("q") ?? "";
-  const page = Math.max(1, parseInt(searchParams.get("page") ?? "1", 10));
+  const { query, page, input, setInput, clearSearch, goToPage } =
+    useAdminListSearch("/admin/cars");
 
-  const [input, setInput] = useState(query);
   const [results, setResults] = useState<CarsResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const pushedQueryRef = useRef(query);
-
-  useEffect(() => {
-    if (query === pushedQueryRef.current) return;
-    pushedQueryRef.current = query;
-    setInput(query);
-  }, [query]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const trimmed = input.trim();
-      if (trimmed === query) return;
-      pushedQueryRef.current = trimmed;
-      const params = new URLSearchParams(searchParams.toString());
-      if (trimmed) params.set("q", trimmed);
-      else params.delete("q");
-      params.delete("page");
-      router.replace(`/admin/cars?${params.toString()}`);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [input, query, router, searchParams]);
 
   const loadCars = useCallback(async () => {
     setLoading(true);
@@ -79,22 +55,6 @@ export function AdminCarsList() {
   useEffect(() => {
     loadCars();
   }, [loadCars]);
-
-  const goToPage = (nextPage: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (nextPage <= 1) params.delete("page");
-    else params.set("page", String(nextPage));
-    router.replace(`/admin/cars?${params.toString()}`);
-  };
-
-  const clearSearch = () => {
-    setInput("");
-    pushedQueryRef.current = "";
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete("q");
-    params.delete("page");
-    router.replace(`/admin/cars?${params.toString()}`);
-  };
 
   return (
     <div className="space-y-4">

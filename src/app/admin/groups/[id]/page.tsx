@@ -8,7 +8,7 @@ import { AdminPhotoUpload } from "@/components/admin-photo-upload";
 import { AdminGroupMembers } from "@/components/admin-group-members";
 import { getGroupWithDetails } from "@/lib/groups";
 import { listDiecastBrandNames } from "@/lib/diecast-brands.server";
-import { DeleteGroupButton } from "@/components/delete-group-button";
+import { AdminDeleteButton } from "@/components/admin-delete-button";
 
 export default async function EditGroupPage({
   params,
@@ -34,7 +34,12 @@ export default async function EditGroupPage({
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Edit {group.name}</h1>
-        <DeleteGroupButton groupId={groupId} />
+        <AdminDeleteButton
+          confirm="Delete this group? Cars will not be deleted."
+          endpoint={`/api/groups/${groupId}`}
+          redirectTo="/admin/groups"
+          label="Delete group"
+        />
       </div>
       <AdminGroupForm
         diecastBrands={diecastBrands}

@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAdminListSearch } from "@/hooks/use-admin-list-search";
 import { AFFILIATE_CATEGORY_LABELS } from "@/lib/affiliate/constants";
 import type { AffiliateProductJson } from "@/lib/affiliate/products";
 import {
@@ -31,48 +31,28 @@ function formatListPrice(product: AffiliateProductJson) {
   return sale;
 }
 
-export function AdminAffiliatesList({
-  defaultStatus = "approved",
-  title,
-}: {
-  defaultStatus?: string;
-  title: string;
-}) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const query = searchParams.get("q") ?? "";
-  const page = Math.max(1, parseInt(searchParams.get("page") ?? "1", 10));
+const STATUS_TITLES: Record<string, string> = {
+  approved: "Affiliate products",
+  pending: "Pending submissions",
+  rejected: "Rejected products",
+  archived: "Archived products",
+};
 
-  const [input, setInput] = useState(query);
+export function AdminAffiliatesList() {
+  const { query, page, input, setInput, goToPage, searchParams } =
+    useAdminListSearch("/admin/affiliates");
+
+  const status = searchParams.get("status") ?? "approved";
+  const listTitle = STATUS_TITLES[status] ?? "Affiliate products";
+
   const [results, setResults] = useState<ProductsResponse | null>(null);
   const [clickCounts, setClickCounts] = useState<Record<number, number>>({});
   const [loading, setLoading] = useState(true);
-  const pushedQueryRef = useRef(query);
-
-  useEffect(() => {
-    if (query === pushedQueryRef.current) return;
-    pushedQueryRef.current = query;
-    setInput(query);
-  }, [query]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const trimmed = input.trim();
-      if (trimmed === query) return;
-      pushedQueryRef.current = trimmed;
-      const params = new URLSearchParams(searchParams.toString());
-      if (trimmed) params.set("q", trimmed);
-      else params.delete("q");
-      params.delete("page");
-      router.replace(`?${params.toString()}`);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [input, query, router, searchParams]);
 
   const load = useCallback(async () => {
     setLoading(true);
     const params = new URLSearchParams({
-      status: defaultStatus,
+      status,
       page: String(page),
       limit: "48",
     });
@@ -88,7 +68,7 @@ export function AdminAffiliatesList({
       setClickCounts(clicks.productClickCounts ?? {});
     }
     setLoading(false);
-  }, [query, page, defaultStatus]);
+  }, [query, page, status]);
 
   useEffect(() => {
     load();
@@ -97,7 +77,7 @@ export function AdminAffiliatesList({
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="font-heading text-2xl font-bold">{title}</h1>
+        <h1 className="font-heading text-2xl font-bold">{listTitle}</h1>
         <Link
           href="/admin/affiliates/new"
           className={buttonVariants({ variant: "primary" })}
@@ -167,22 +147,14 @@ export function AdminAffiliatesList({
               <Button
                 variant="secondary"
                 disabled={page <= 1}
-                onClick={() => {
-                  const params = new URLSearchParams(searchParams.toString());
-                  params.set("page", String(page - 1));
-                  router.push(`?${params.toString()}`);
-                }}
+                onClick={() => goToPage(page - 1)}
               >
                 Previous
               </Button>
               <Button
                 variant="secondary"
                 disabled={page >= results.totalPages}
-                onClick={() => {
-                  const params = new URLSearchParams(searchParams.toString());
-                  params.set("page", String(page + 1));
-                  router.push(`?${params.toString()}`);
-                }}
+                onClick={() => goToPage(page + 1)}
               >
                 Next
               </Button>

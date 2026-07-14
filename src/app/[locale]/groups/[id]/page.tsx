@@ -8,6 +8,7 @@ import { CarCard } from "@/components/car-card";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PhotoLightbox } from "@/components/photo-lightbox";
+import { MetaRow } from "@/components/meta-row";
 
 export async function generateMetadata({
   params,
@@ -34,15 +35,6 @@ export async function generateMetadata({
     path: `/${locale}/groups/${id}`,
     imagePath: group.photos[0]?.url ?? null,
   });
-}
-
-function MetaRow({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="col-span-2 grid grid-cols-subgrid gap-x-4 border-b border-border py-2 last:border-b-0">
-      <dt className="text-left text-sm text-muted-foreground">{label}</dt>
-      <dd className="text-left text-sm">{value}</dd>
-    </div>
-  );
 }
 
 export default async function GroupDetailPage({

@@ -21,11 +21,11 @@ export async function listCarColorKeys(): Promise<CarColorKey[]> {
   return sortCarColorKeys([...merged]);
 }
 
-export async function validateCarColorForSave(
+export function validateCarColorForSave(
   colorKey: string | null | undefined,
   colorFinish: string | null | undefined,
   colorKeySecondary?: string | null | undefined,
-): Promise<string | null> {
+): string | null {
   const finish = colorFinish?.trim() || null;
   const key = colorKey?.trim() || null;
   const secondary = colorKeySecondary?.trim() || null;
@@ -50,7 +50,7 @@ export async function validateCarColorForSave(
     return "Color is required unless finish is Clear";
   }
 
-  if (!isKnownCarColorKey(key)) {
+  if (!isCarColorKey(key)) {
     return `Unknown color: ${key}`;
   }
 
@@ -65,16 +65,12 @@ export async function validateCarColorForSave(
     if (secondary === "multicolor") {
       return "Secondary color cannot be Multicolor";
     }
-    if (!isKnownCarColorKey(secondary)) {
+    if (!isCarColorKey(secondary)) {
       return `Unknown secondary color: ${secondary}`;
     }
   }
 
   return null;
-}
-
-export function isKnownCarColorKey(key: string): key is CarColorKey {
-  return isCarColorKey(key);
 }
 
 export async function listDistinctColorFinishesInCollection(): Promise<

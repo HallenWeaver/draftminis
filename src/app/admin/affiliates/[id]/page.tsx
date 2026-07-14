@@ -2,7 +2,7 @@ import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
 import { AdminAffiliateForm } from "@/components/admin-affiliate-form";
 import { getProductWithPlatform } from "@/lib/affiliate/products";
-import { DeleteAffiliateButton } from "@/components/delete-affiliate-button";
+import { AdminDeleteButton } from "@/components/admin-delete-button";
 
 export default async function AdminAffiliateEditPage({
   params,
@@ -22,7 +22,12 @@ export default async function AdminAffiliateEditPage({
         initial={product}
         isPendingQueue={product.status === "pending"}
       />
-      <DeleteAffiliateButton id={product.id} />
+      <AdminDeleteButton
+        confirm="Delete this affiliate product?"
+        endpoint={`/api/affiliate-products/${product.id}`}
+        redirectTo="/admin/affiliates"
+        label="Delete product"
+      />
     </div>
   );
 }

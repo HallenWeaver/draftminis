@@ -7,6 +7,7 @@ import {
   loadFirstPhotosByCarIds,
   mapPhotosToJson,
 } from "./photos";
+import { escapeLikePattern } from "./utils";
 
 export function carToJson(
   car: typeof cars.$inferSelect,
@@ -79,7 +80,7 @@ export function buildCarFilters(searchParams: URLSearchParams) {
   const acquiredYear = searchParams.get("acquired_year");
 
   if (query) {
-    const pattern = `%${query}%`;
+    const pattern = `%${escapeLikePattern(query)}%`;
     conditions.push(
       or(
         like(cars.diecastBrand, pattern),
@@ -93,7 +94,7 @@ export function buildCarFilters(searchParams: URLSearchParams) {
   }
   if (brand) conditions.push(eq(cars.diecastBrand, brand));
   if (make) conditions.push(eq(cars.make, make));
-  if (model) conditions.push(like(cars.model, `%${model}%`));
+  if (model) conditions.push(like(cars.model, `%${escapeLikePattern(model)}%`));
   if (bodyType) conditions.push(eq(cars.bodyType, bodyType));
   if (colorKey) conditions.push(eq(cars.colorKey, colorKey));
   if (colorFinish) conditions.push(eq(cars.colorFinish, colorFinish));

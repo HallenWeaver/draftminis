@@ -110,26 +110,6 @@
     "Motorcycle": "Moto",
     "Other": "Outro"
   },
-  "colors": {
-    "black": "Preto",
-    "gray": "Cinza",
-    "white": "Branco",
-    "silver": "Prata",
-    "red": "Vermelho",
-    "orange": "Laranja",
-    "yellow": "Amarelo",
-    "gold": "Dourado",
-    "green": "Verde",
-    "teal": "Azul-petróleo",
-    "blue": "Azul",
-    "purple": "Roxo",
-    "pink": "Rosa",
-    "brown": "Marrom",
-    "beige": "Bege",
-    "zamac": "ZAMAC",
-    "ivory": "Marfim",
-    "multicolor": "Multicolorido"
-  },
   "colorFinishes": {
     "metallic": "Metalizado",
     "matte": "Fosco",

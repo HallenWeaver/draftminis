@@ -9,7 +9,7 @@ export default async function AdminAffiliatesPage() {
 
   return (
     <Suspense fallback={<p>Loading…</p>}>
-      <AdminAffiliatesList title="Affiliate products" defaultStatus="approved" />
+      <AdminAffiliatesList />
     </Suspense>
   );
 }

@@ -15,8 +15,7 @@ import {
   mapPhotosToJson,
 } from "./photos";
 import { getStorage } from "./storage/local-disk";
-
-export { GROUP_TYPE_LABELS, groupTypeLabel } from "./group-types";
+import { escapeLikePattern } from "./utils";
 
 export function groupToJson(
   group: typeof collectionGroups.$inferSelect,
@@ -68,7 +67,7 @@ export function buildGroupFilters(searchParams: URLSearchParams) {
   if (groupType)
     conditions.push(eq(collectionGroups.groupType, groupType as GroupType));
   if (brand) conditions.push(eq(collectionGroups.diecastBrand, brand));
-  if (name) conditions.push(like(collectionGroups.name, `%${name}%`));
+  if (name) conditions.push(like(collectionGroups.name, `%${escapeLikePattern(name)}%`));
   if (releaseYear)
     conditions.push(
       eq(collectionGroups.releaseYear, parseInt(releaseYear, 10)),
