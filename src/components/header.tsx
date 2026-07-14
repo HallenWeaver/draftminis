@@ -1,5 +1,6 @@
 import { InstagramIcon, YoutubeIcon } from "@/components/social-icons";
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { MainNavLinks } from "@/components/main-nav-links";
 import { Link } from "@/i18n/navigation";
 import { siteConfig } from "@/lib/site-config";
 import { ThemeToggle } from "./theme-toggle";
@@ -15,6 +16,7 @@ export function Header() {
           {siteConfig.name}
         </Link>
         <div className="flex items-center gap-1 sm:gap-2">
+          <MainNavLinks />
           <LocaleSwitcher />
           <a
             href={siteConfig.instagramUrl}

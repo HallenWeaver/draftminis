@@ -27,6 +27,11 @@ export default auth((req) => {
   if (path.startsWith("/cars/") || path.startsWith("/groups/")) {
     return NextResponse.redirect(new URL(`/pt${path}`, req.url));
   }
+  if (path === "/en/afiliados" || path.startsWith("/en/afiliados/")) {
+    return NextResponse.redirect(
+      new URL(path.replace(/^\/en/, "/pt"), req.url),
+    );
+  }
   if (/^\/(pt|en)\/admin/.test(path)) {
     return NextResponse.redirect(
       new URL(path.replace(/^\/(pt|en)/, ""), req.url),
@@ -35,10 +40,17 @@ export default auth((req) => {
 
   const isAdminRoute =
     path.startsWith("/admin") && path !== "/admin/login";
+  const isPublicAffiliateSubmit =
+    path === "/api/affiliate-products/submit" && req.method === "POST";
+  const isPublicAffiliateReport =
+    /^\/api\/affiliate-products\/\d+\/report$/.test(path) &&
+    req.method === "POST";
   const isMutatingApi =
     path.startsWith("/api/") &&
     ["POST", "PATCH", "PUT", "DELETE"].includes(req.method) &&
-    !path.startsWith("/api/auth");
+    !path.startsWith("/api/auth") &&
+    !isPublicAffiliateSubmit &&
+    !isPublicAffiliateReport;
 
   if (path.startsWith("/admin") || path.startsWith("/api/")) {
     if ((isAdminRoute || isMutatingApi) && !req.auth) {
@@ -69,5 +81,9 @@ export const config = {
     "/api/groups",
     "/api/groups/:path*",
     "/api/admin/:path*",
+    "/api/affiliate-products",
+    "/api/affiliate-products/:path*",
+    "/api/affiliate-reports/:path*",
+    "/api/affiliate/out/:path*",
   ],
 };

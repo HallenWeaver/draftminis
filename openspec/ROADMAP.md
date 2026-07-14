@@ -6,7 +6,9 @@ Post-launch improvement backlog, organized for OpenSpec. Each row is a **change*
 
 ## Active changes
 
-_No active changes._ Scaffold a new change with `/opsx-propose <name>` when the next initiative is ready.
+| Change | Status | Summary |
+|--------|--------|---------|
+| `affiliate-marketplace` | in progress | pt-only affiliate hub, admin moderation, 6 platforms (incl. TikTok Shop), click tracking — on branch `feature/affiliate-marketplace` |
 
 ## Lower ROI backlog (ideas)
 
@@ -33,7 +35,7 @@ Polish and refactors worth capturing, but not urgent for a personal collection a
 |-------|--------|
 | **Multi-tenant / SaaS** | Product monetization — separate initiative when validated |
 | **Turso + object storage** | Only if Fly + SQLite becomes limiting |
-| **Affiliate / marketplace** | Commerce adjacency — optional later change |
+| **Affiliate / marketplace** | In progress — see `affiliate-marketplace` change on `feature/affiliate-marketplace` |
 | **Automated scheduled backups** | In-app cron export remains out of scope; ops runbook documents manual export + volume snapshots |
 | **Observability** | Sentry, uptime checks — optional future change |
 | **Fly region (São Paulo)** | Move from `ewr` only if Brazil latency becomes painful; US region keeps cost lower today |

@@ -5,7 +5,19 @@
   "nav": {
     "localePt": "PT",
     "localeEn": "EN",
-    "switchLocale": "Mudar idioma"
+    "switchLocale": "Mudar idioma",
+    "collection": "Coleção",
+    "affiliates": "Afiliados"
+  },
+  "landing": {
+    "tagline": "Coleção de diecast e recomendações para colecionadores",
+    "supporting": "Explore a coleção DraftMinis ou veja produtos selecionados com links de afiliado.",
+    "ctaCollection": "Ver coleção",
+    "ctaAffiliates": "Produtos afiliados"
+  },
+  "collection": {
+    "title": "Coleção",
+    "subtitle": "Busque carros, packs e sets da coleção DraftMinis."
   },
   "home": {
     "featured": "Destaques",
@@ -125,5 +137,71 @@
     "chrome": "Cromado",
     "spectraflame": "Spectraflame",
     "clear": "Translúcido"
+  },
+  "affiliates": {
+    "title": "Produtos afiliados",
+    "subtitle": "Diecast, acessórios, ferramentas e displays recomendados para colecionadores.",
+    "searchTitle": "Buscar produtos",
+    "searchLabel": "Busca",
+    "searchPlaceholder": "Título ou descrição…",
+    "platformFilter": "Plataforma",
+    "categoryFilter": "Categoria",
+    "any": "Qualquer",
+    "search": "Buscar",
+    "results": "{count} produto(s)",
+    "page": "Página {page} de {total}",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "browsePromptTitle": "Explore os produtos",
+    "browsePromptDescription": "Clique em Buscar para ver produtos aprovados ou envie um link para sugerir um produto.",
+    "noResultsTitle": "Nenhum produto encontrado",
+    "noResultsDescription": "Tente outros termos ou filtros.",
+    "submitTitle": "Sugerir um link",
+    "submitUrl": "URL do produto",
+    "submitCategory": "Categoria",
+    "submitName": "Seu nome (opcional)",
+    "submitEmail": "Seu e-mail (opcional)",
+    "submitNote": "Observação (opcional)",
+    "submitButton": "Enviar para revisão",
+    "submitting": "Enviando…",
+    "submitSuccess": "Link recebido! Aguarde aprovação do administrador.",
+    "submitError": "Não foi possível enviar o link.",
+    "disclosure": "Esta página contém links de afiliado. O DraftMinis pode receber comissão por compras qualificadas, sem custo extra para você.",
+    "noImage": "Sem imagem",
+    "buyCta": "Ver na loja",
+    "back": "Voltar aos produtos",
+    "notFound": "Produto não encontrado",
+    "report": "Reportar",
+    "reportTitle": "Reportar problema",
+    "reportClose": "Fechar",
+    "reportReason": "Motivo",
+    "reportNote": "Detalhes (opcional)",
+    "reportNotePlaceholder": "Ex.: link quebra, promoção acabou…",
+    "reportSubmit": "Enviar report",
+    "reportSubmitting": "Enviando…",
+    "reportSuccess": "Obrigado! Vamos verificar em breve.",
+    "reportError": "Não foi possível enviar o report.",
+    "reportReasons": {
+      "broken_link": "Link quebrado",
+      "sale_ended": "Promoção encerrada",
+      "wrong_price": "Preço incorreto",
+      "other": "Outro"
+    },
+    "adminPreviewStatus": "Status: {status} — aprove no admin para publicar.",
+    "platforms": {
+      "amazon_br": "Amazon Brasil",
+      "americanas": "Americanas",
+      "magalu": "Magazine Luiza",
+      "mercado_livre": "Mercado Livre",
+      "aliexpress": "AliExpress",
+      "tiktok_shop": "TikTok Shop"
+    },
+    "categories": {
+      "diecast": "Diecast",
+      "accessory": "Acessório",
+      "tool": "Ferramenta",
+      "display": "Display",
+      "other": "Outro"
+    }
   }
 }

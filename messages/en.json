@@ -5,7 +5,19 @@
   "nav": {
     "localePt": "PT",
     "localeEn": "EN",
-    "switchLocale": "Switch language"
+    "switchLocale": "Switch language",
+    "collection": "Collection",
+    "affiliates": "Affiliates"
+  },
+  "landing": {
+    "tagline": "Diecast collection and picks for collectors",
+    "supporting": "Browse the DraftMinis collection or check selected affiliate product links.",
+    "ctaCollection": "View collection",
+    "ctaAffiliates": "Affiliate products"
+  },
+  "collection": {
+    "title": "Collection",
+    "subtitle": "Search cars, packs, and sets in the DraftMinis collection."
   },
   "home": {
     "featured": "Featured",

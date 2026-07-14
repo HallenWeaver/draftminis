@@ -1,11 +1,19 @@
 import { unzipSync } from "fflate";
 import { db, sqlite } from "./db";
 import {
+  affiliateMetricSnapshots,
+  affiliateProductReports,
+  affiliateProducts,
   cars,
   collectionGroupCars,
   collectionGroups,
   photos,
+  type AffiliateCategory,
+  type AffiliateReportReason,
+  type AffiliateReportStatus,
+  type AffiliateStatus,
 } from "./db/schema";
+import { isAllowedAffiliateHost } from "./affiliate/platforms";
 import {
   resolveImportCarColor,
   validateCarColorForSave,
@@ -72,7 +80,15 @@ export async function parseBackupZip(buffer: Buffer): Promise<ParsedBackup> {
   return { payload, files };
 }
 
-function resetAutoIncrement(table: "cars" | "collection_groups" | "photos") {
+function resetAutoIncrement(
+  table:
+    | "cars"
+    | "collection_groups"
+    | "photos"
+    | "affiliate_products"
+    | "affiliate_metric_snapshots"
+    | "affiliate_product_reports",
+) {
   const row = sqlite
     .prepare(`SELECT MAX(id) AS maxId FROM ${table}`)
     .get() as { maxId: number | null };
@@ -126,6 +142,95 @@ export async function restoreBackup(buffer: Buffer): Promise<RestoreSummary> {
     await tx.delete(photos);
     await tx.delete(collectionGroups);
     await tx.delete(cars);
+
+    // Only replace affiliates when the backup explicitly includes the key.
+    // Missing key (older backups) leaves the marketplace intact.
+    const affiliatesProvided = payload.affiliate_products !== undefined;
+    if (affiliatesProvided) {
+      await tx.delete(affiliateProducts);
+      if (payload.affiliate_products!.length > 0) {
+        for (const product of payload.affiliate_products!) {
+          if (!isAllowedAffiliateHost(product.affiliateUrl)) {
+            throw new ImportError(
+              `Unsupported affiliate URL for product ${product.id}: ${product.affiliateUrl}`,
+            );
+          }
+        }
+        await tx.insert(affiliateProducts).values(
+          payload.affiliate_products!.map((product) => ({
+            id: product.id,
+            platformId: product.platformId,
+            category: product.category as AffiliateCategory,
+            status: product.status as AffiliateStatus,
+            title: product.title,
+            description: product.description ?? null,
+            priceCents: product.priceCents ?? null,
+            originalPriceCents: product.originalPriceCents ?? null,
+            currency: product.currency ?? "BRL",
+            imageUrl: product.imageUrl ?? null,
+            affiliateUrl: product.affiliateUrl,
+            externalProductId: product.externalProductId ?? null,
+            trackingTag: product.trackingTag ?? null,
+            submitterName: product.submitterName ?? null,
+            submitterEmail: product.submitterEmail ?? null,
+            submitterNote: product.submitterNote ?? null,
+            adminNotes: product.adminNotes ?? null,
+            metadataSource: (product.metadataSource ?? "manual") as
+              | "manual"
+              | "fetched"
+              | "api",
+            lastFetchedAt: product.lastFetchedAt ?? null,
+            lastPriceSyncAt: product.lastPriceSyncAt ?? null,
+            reviewedAt: product.reviewedAt ?? null,
+            createdAt: product.createdAt ?? now,
+            updatedAt: product.updatedAt ?? now,
+          })),
+        );
+      }
+    }
+
+    const snapshotsProvided = payload.affiliate_metric_snapshots !== undefined;
+    if (snapshotsProvided) {
+      await tx.delete(affiliateMetricSnapshots);
+      if (payload.affiliate_metric_snapshots!.length > 0) {
+        await tx.insert(affiliateMetricSnapshots).values(
+          payload.affiliate_metric_snapshots!.map((snap) => ({
+            id: snap.id,
+            platformId: snap.platformId,
+            date: snap.date,
+            clicks: snap.clicks,
+            orders: snap.orders,
+            revenueCents: snap.revenueCents,
+            commissionCents: snap.commissionCents,
+            source: snap.source as "api" | "import" | "manual" | "clicks",
+            rawRef: snap.rawRef ?? null,
+            createdAt: snap.createdAt ?? now,
+          })),
+        );
+      }
+    }
+
+    const reportsProvided = payload.affiliate_product_reports !== undefined;
+    if (reportsProvided) {
+      // Cascade already cleared reports when products were replaced.
+      if (!affiliatesProvided) {
+        await tx.delete(affiliateProductReports);
+      }
+      if (payload.affiliate_product_reports!.length > 0) {
+        await tx.insert(affiliateProductReports).values(
+          payload.affiliate_product_reports!.map((report) => ({
+            id: report.id,
+            productId: report.productId,
+            reason: report.reason as AffiliateReportReason,
+            note: report.note ?? null,
+            status: (report.status ?? "open") as AffiliateReportStatus,
+            adminNotes: report.adminNotes ?? null,
+            createdAt: report.createdAt ?? now,
+            resolvedAt: report.resolvedAt ?? null,
+          })),
+        );
+      }
+    }
 
     if (payload.cars.length > 0) {
       await tx.insert(cars).values(
@@ -196,6 +301,15 @@ export async function restoreBackup(buffer: Buffer): Promise<RestoreSummary> {
   resetAutoIncrement("cars");
   resetAutoIncrement("collection_groups");
   resetAutoIncrement("photos");
+  if (payload.affiliate_products !== undefined) {
+    resetAutoIncrement("affiliate_products");
+  }
+  if (payload.affiliate_metric_snapshots !== undefined) {
+    resetAutoIncrement("affiliate_metric_snapshots");
+  }
+  if (payload.affiliate_product_reports !== undefined) {
+    resetAutoIncrement("affiliate_product_reports");
+  }
 
   for (const photo of payload.photos) {
     const main = files.get(`images/${photo.storage_key}`);

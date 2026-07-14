@@ -143,6 +143,105 @@ function migrate() {
     CREATE INDEX IF NOT EXISTS cars_color_finish_idx ON cars(color_finish);
   `);
 
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS affiliate_platforms (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      key TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS affiliate_products (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      platform_id INTEGER NOT NULL REFERENCES affiliate_platforms(id),
+      category TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',
+      title TEXT NOT NULL,
+      description TEXT,
+      price_cents INTEGER,
+      original_price_cents INTEGER,
+      currency TEXT NOT NULL DEFAULT 'BRL',
+      image_url TEXT,
+      affiliate_url TEXT NOT NULL,
+      external_product_id TEXT,
+      tracking_tag TEXT,
+      submitter_name TEXT,
+      submitter_email TEXT,
+      submitter_note TEXT,
+      admin_notes TEXT,
+      metadata_source TEXT NOT NULL DEFAULT 'manual',
+      last_fetched_at TEXT,
+      last_price_sync_at TEXT,
+      reviewed_at TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS affiliate_clicks (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      product_id INTEGER NOT NULL REFERENCES affiliate_products(id) ON DELETE CASCADE,
+      clicked_at TEXT NOT NULL DEFAULT (datetime('now')),
+      referrer TEXT,
+      user_agent TEXT,
+      locale TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS affiliate_platform_credentials (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      platform_id INTEGER NOT NULL UNIQUE REFERENCES affiliate_platforms(id),
+      env_key_names TEXT NOT NULL,
+      configured_at TEXT,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS affiliate_metric_snapshots (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      platform_id INTEGER NOT NULL REFERENCES affiliate_platforms(id),
+      date TEXT NOT NULL,
+      clicks INTEGER NOT NULL DEFAULT 0,
+      orders INTEGER NOT NULL DEFAULT 0,
+      revenue_cents INTEGER NOT NULL DEFAULT 0,
+      commission_cents INTEGER NOT NULL DEFAULT 0,
+      source TEXT NOT NULL,
+      raw_ref TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS affiliate_product_reports (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      product_id INTEGER NOT NULL REFERENCES affiliate_products(id) ON DELETE CASCADE,
+      reason TEXT NOT NULL,
+      note TEXT,
+      status TEXT NOT NULL DEFAULT 'open',
+      admin_notes TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      resolved_at TEXT
+    );
+
+    CREATE INDEX IF NOT EXISTS affiliate_products_status_idx ON affiliate_products(status);
+    CREATE INDEX IF NOT EXISTS affiliate_products_platform_idx ON affiliate_products(platform_id);
+    CREATE INDEX IF NOT EXISTS affiliate_products_category_idx ON affiliate_products(category);
+    CREATE INDEX IF NOT EXISTS affiliate_products_title_idx ON affiliate_products(title);
+    CREATE INDEX IF NOT EXISTS affiliate_clicks_product_idx ON affiliate_clicks(product_id);
+    CREATE INDEX IF NOT EXISTS affiliate_clicks_clicked_at_idx ON affiliate_clicks(clicked_at);
+    CREATE INDEX IF NOT EXISTS affiliate_metrics_platform_date_idx ON affiliate_metric_snapshots(platform_id, date);
+    CREATE INDEX IF NOT EXISTS affiliate_reports_product_idx ON affiliate_product_reports(product_id);
+    CREATE INDEX IF NOT EXISTS affiliate_reports_status_idx ON affiliate_product_reports(status);
+  `);
+
+  const affiliateProductColumns = sqlite
+    .prepare("PRAGMA table_info(affiliate_products)")
+    .all() as { name: string }[];
+  if (
+    affiliateProductColumns.length > 0 &&
+    !affiliateProductColumns.some((c) => c.name === "original_price_cents")
+  ) {
+    sqlite.exec(
+      "ALTER TABLE affiliate_products ADD COLUMN original_price_cents INTEGER",
+    );
+    console.log("Added affiliate_products.original_price_cents column.");
+  }
+
   console.log("Database migrated successfully.");
 }
 
