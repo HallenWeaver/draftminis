@@ -8,7 +8,7 @@ Post-launch improvement backlog, organized for OpenSpec. Each row is a **change*
 
 | Change | Status | Summary |
 |--------|--------|---------|
-| `affiliate-marketplace` | in progress | pt-only affiliate hub, admin moderation, 6 platforms (incl. TikTok Shop), click tracking — on branch `feature/affiliate-marketplace` |
+| — | — | No active OpenSpec changes |
 
 ## Lower ROI backlog (ideas)
 
@@ -28,6 +28,8 @@ Polish and refactors worth capturing, but not urgent for a personal collection a
 | `admin-auth-layout` | idea | Centralize admin session check in a shared layout instead of per-page redirects (middleware already guards mutations) |
 | `dynamic-og-images` | idea | Branded Open Graph cards via `opengraph-image` routes; v1 reuses uploaded car photos instead |
 | `custom-domain` | idea | Point a personal domain at Fly (`draftminis.com` etc.); runbook lives in README, no app code required |
+| `affiliate-platform-apis` | idea | Live Amazon PAAPI / ML / AliExpress / TikTok reporting clients (env-gated stubs already ship) |
+| `affiliate-tracking-tags` | idea | Apply per-product `trackingTag` on outbound affiliate redirects |
 
 ## Explicitly deferred
 
@@ -35,7 +37,6 @@ Polish and refactors worth capturing, but not urgent for a personal collection a
 |-------|--------|
 | **Multi-tenant / SaaS** | Product monetization — separate initiative when validated |
 | **Turso + object storage** | Only if Fly + SQLite becomes limiting |
-| **Affiliate / marketplace** | In progress — see `affiliate-marketplace` change on `feature/affiliate-marketplace` |
 | **Automated scheduled backups** | In-app cron export remains out of scope; ops runbook documents manual export + volume snapshots |
 | **Observability** | Sentry, uptime checks — optional future change |
 | **Fly region (São Paulo)** | Move from `ewr` only if Brazil latency becomes painful; US region keeps cost lower today |
@@ -51,7 +52,7 @@ openspec archive <name> -y                 # finish + sync specs
 
 ## Completed (archived)
 
-See `openspec/changes/archive/` — initial site, car color, square photos, UI polish, catalog UX (`2026-06-07-catalog-ux-improvements`), backup import (`2026-06-07-backup-import`), public share polish (`2026-06-07-public-share-polish`), admin mobile polish (`2026-06-08-admin-mobile-polish`), ops automation (`2026-06-08-ops-automation`), public i18n pt/en + color vocabulary (`2026-06-08-i18n-pt-en`).
+See `openspec/changes/archive/` — initial site, car color, square photos, UI polish, catalog UX (`2026-06-07-catalog-ux-improvements`), backup import (`2026-06-07-backup-import`), public share polish (`2026-06-07-public-share-polish`), admin mobile polish (`2026-06-08-admin-mobile-polish`), ops automation (`2026-06-08-ops-automation`), public i18n pt/en + color vocabulary (`2026-06-08-i18n-pt-en`), Brazil affiliate marketplace + landing/collection IA (`2026-07-14-affiliate-marketplace`), affiliate issue reports (`2026-07-14-affiliate-issue-reports`).
 
 **Shipped outside OpenSpec:** diecast brands v1 (lookup table, admin registration, form dropdowns, API validation, facet/import sync) — commit `d612934`. Logos and brand edit/delete deferred to the backlog above.
 

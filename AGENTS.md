@@ -26,9 +26,11 @@ Read this file at the start of a new chat when working on this repo. For deeper 
 
 | Area | Paths | Locale |
 |------|-------|--------|
-| Public browse | `/pt`, `/en`, `/pt/cars/[id]`, `/pt/groups/[id]` | pt (default), en |
+| Landing | `/pt`, `/en` | pt (default), en |
+| Collection browse | `/pt/collection`, `/en/collection`, `/pt/cars/[id]`, `/pt/groups/[id]` | pt, en |
+| Affiliates | `/pt/afiliados`, `/pt/afiliados/[id]` | pt only (`/en/afiliados` → `/pt/afiliados`) |
 | Legacy redirects | `/` → `/pt`; `/cars/*`, `/groups/*` → `/pt/...` | — |
-| Admin | `/admin`, `/admin/cars`, `/api/cars`, etc. | English UI |
+| Admin | `/admin`, `/admin/cars`, `/admin/affiliates`, `/api/cars`, etc. | English UI |
 | Locale admin guard | `/pt/admin`, `/en/admin` → `/admin` | — |
 
 Middleware: `src/middleware.ts` (auth + intl + `x-url-locale` header for SSR `lang`).
@@ -118,6 +120,8 @@ Skills: `.cursor/skills/openspec-{propose,apply-change,archive-change,explore}/`
 
 | Change | Notes |
 |--------|-------|
+| Affiliate marketplace | pt `/afiliados`, admin moderation/analytics, issue reports, export v4 |
+| Landing + collection | Home is brand landing; catalog at `/collection` |
 | i18n pt/en | `next-intl`, locale routes, color vocabulary, export v3 |
 | Diecast brands v1 | Lookup table + admin registration |
 | Multi-photo upload | `multiple` file input, sequential upload + progress |

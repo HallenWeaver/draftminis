@@ -94,14 +94,16 @@ Production DB path and upload dir configured via env (see `.env.example`, README
 | `2026-06-08-admin-mobile-polish` | Admin mobile UX, dashboard |
 | `2026-06-08-ops-automation` | GitHub Actions deploy |
 | `2026-06-08-i18n-pt-en` | Locales + structured colors |
+| `2026-07-14-affiliate-marketplace` | `/pt/afiliados`, admin affiliates, landing + `/collection` |
+| `2026-07-14-affiliate-issue-reports` | Public product reports + admin issues queue |
 
 **Outside OpenSpec:** diecast brands v1 (`d612934`).
 
-**Recent commits (Jul 2026):** multi-photo upload (`a715095`), admin search fix (`039ea54`), casting card title (`9e82cb4`), `@swc/helpers` lockfile (`2c2716c`), i18n ship (`8a44e51`).
+**Recent commits (Jul 2026):** affiliate marketplace (`8593e27` / PR #1), multi-photo upload (`a715095`), admin search fix (`039ea54`), casting card title (`9e82cb4`), `@swc/helpers` lockfile (`2c2716c`), i18n ship (`8a44e51`).
 
 ## Backlog highlights (not started)
 
-See `openspec/ROADMAP.md` — diecast brand logos/admin, import preview, admin groups search, home-page split, custom domain, etc.
+See `openspec/ROADMAP.md` — platform API clients, tracking tags, diecast brand logos/admin, import preview, etc.
 
 ## Common pitfalls
 
