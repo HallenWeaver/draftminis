@@ -81,12 +81,11 @@ Square 1:1 display; thumbnails 400×400 center crop. Admin: multi-select library
 ## Key files
 
 ```
-src/app/[locale]/          Public pages (home, car/group detail)
-src/app/admin/             Admin UI
+src/app/[locale]/          Public pages (landing, collection, car/group, afiliados)
+src/app/admin/             Admin UI (incl. affiliates)
 src/components/car-card.tsx
 src/components/home-page.tsx
-src/components/admin-cars-list.tsx
-src/components/admin-photo-upload.tsx
+src/lib/affiliate/         Affiliate marketplace domain
 src/lib/cars.ts            Filters, pagination, carToJson
 src/lib/photos.ts          Upload, reorder, thumbnails
 src/lib/db/schema.ts       Drizzle schema
