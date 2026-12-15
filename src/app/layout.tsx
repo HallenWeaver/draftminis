@@ -1,4 +1,4 @@
-import { DM_Sans, Space_Grotesk } from "next/font/google";
+import { DM_Sans, Saira, Space_Grotesk } from "next/font/google";
 import { headers } from "next/headers";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
@@ -13,6 +13,13 @@ const spaceGrotesk = Space_Grotesk({
   variable: "--font-heading",
 });
 
+const saira = Saira({
+  subsets: ["latin"],
+  weight: ["700"],
+  style: ["italic"],
+  variable: "--font-brand",
+});
+
 export default async function RootLayout({
   children,
 }: {
@@ -25,7 +32,7 @@ export default async function RootLayout({
   return (
     <html lang={lang} suppressHydrationWarning>
       <body
-        className={`${dmSans.variable} ${spaceGrotesk.variable} flex min-h-screen flex-col antialiased`}
+        className={`${dmSans.variable} ${spaceGrotesk.variable} ${saira.variable} flex min-h-screen flex-col antialiased`}
       >
         <ThemeProvider>{children}</ThemeProvider>
       </body>

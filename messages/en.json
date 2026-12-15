@@ -1,17 +1,20 @@
 {
   "site": {
-    "tagline": "Diecast collection"
+    "tagline": "A personal catalog of the DraftMinis diecast collection."
   },
   "nav": {
     "localePt": "PT",
     "localeEn": "EN",
     "switchLocale": "Switch language",
     "collection": "Collection",
-    "affiliates": "Affiliates"
+    "affiliates": "Affiliates",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "landing": {
-    "tagline": "Diecast collection and picks for collectors",
-    "supporting": "Browse the DraftMinis collection or check selected affiliate product links.",
+    "tagline": "Every miniature in this collection, with its brand, color, and photos",
+    "supporting": "Browse the cars, packs, and sets. Affiliate picks stay on their own page.",
+    "showcase": "From the collection",
     "ctaCollection": "View collection",
     "ctaAffiliates": "Affiliate products"
   },
@@ -26,6 +29,7 @@
     "browseGroups": "Packs & Sets",
     "searchTitle": "Search the collection",
     "search": "Search",
+    "closeSearch": "Close search",
     "clearAll": "Clear all",
     "fullCatalog": "Full catalog",
     "results": "{count} result(s)",
@@ -54,7 +58,7 @@
   "empty": {
     "browsePrompt": "Use Search to browse the full collection or narrow results with filters.",
     "exploreTitle": "Explore the collection",
-    "exploreDescription": "Click Search to browse the full catalog, or narrow results with the filters above.",
+    "exploreDescription": "Open Search to browse the full catalog, or narrow the results with filters.",
     "noResultsTitle": "No matches found",
     "noResultsDescription": "Try adjusting or removing some filters to broaden your search."
   },
@@ -74,7 +78,9 @@
     "noCarsInGroup": "No cars linked to this group yet.",
     "releaseYearGroup": "Release year",
     "notFoundCar": "Car not found",
-    "notFoundGroup": "Group not found"
+    "notFoundGroup": "Group not found",
+    "previousPhotos": "Previous photos",
+    "nextPhotos": "Next photos"
   },
   "footer": {
     "tagline": "Diecast collection",

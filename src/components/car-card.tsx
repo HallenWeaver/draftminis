@@ -7,7 +7,6 @@ import { Link } from "@/i18n/navigation";
 import { formatComposedColor } from "@/lib/car-colors";
 import { formatCarCardTitle } from "@/lib/car-display";
 import type { AppLocale } from "@/i18n/routing";
-import { Badge } from "@/components/ui/badge";
 
 export interface CarCardData {
   id: number;
@@ -61,7 +60,7 @@ export function CarCard({ car }: { car: CarCardData }) {
             src={thumb}
             alt={title}
             fill
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            className="object-cover"
             sizes="(max-width: 768px) 50vw, 25vw"
             unoptimized
           />
@@ -73,10 +72,10 @@ export function CarCard({ car }: { car: CarCardData }) {
         )}
       </div>
       <div className="space-y-2 p-3">
-        <Badge variant="secondary" className="max-w-full truncate">
+        <p className="truncate text-xs text-muted-foreground">
           {car.diecastBrand}
-        </Badge>
-        <p className="font-heading font-semibold leading-tight text-card-foreground">
+        </p>
+        <p className="font-heading font-medium leading-tight text-card-foreground">
           {title}
         </p>
         {subtitle && (

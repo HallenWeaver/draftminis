@@ -44,7 +44,7 @@ export default async function EditCarPage({
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold">
+        <h1 className="text-2xl font-medium">
           Edit {car.make} {car.model}
         </h1>
         <div className="flex items-center gap-3">
@@ -87,7 +87,7 @@ export default async function EditCarPage({
         }}
       />
       <section>
-        <h2 className="mb-4 font-semibold">Photos</h2>
+        <h2 className="mb-4 font-medium">Photos</h2>
         <AdminPhotoUpload
           entity="cars"
           entityId={carId}

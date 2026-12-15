@@ -32,7 +32,7 @@ export default async function AdminCarsPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="font-heading text-2xl font-bold">Cars</h1>
+        <h1 className="font-heading text-2xl font-medium">Cars</h1>
         <Link
           href="/admin/cars/new"
           className={cn(buttonVariants({ size: "sm" }))}

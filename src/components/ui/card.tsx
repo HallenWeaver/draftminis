@@ -7,7 +7,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-[var(--radius)] border border-border bg-card text-card-foreground shadow-sm",
+        "rounded-[var(--radius)] border border-border bg-card text-card-foreground",
         className,
       )}
       {...props}
@@ -30,7 +30,7 @@ export function CardTitle({
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn("font-heading text-lg font-semibold leading-none", className)}
+      className={cn("font-heading text-lg font-medium leading-none", className)}
       {...props}
     />
   );

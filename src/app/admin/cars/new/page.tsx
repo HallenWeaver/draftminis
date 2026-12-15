@@ -17,7 +17,7 @@ export default async function NewCarPage() {
   ]);
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-bold">Add car</h1>
+      <h1 className="mb-6 text-2xl font-medium">Add car</h1>
       <AdminCarForm
         bodyTypes={bodyTypes}
         diecastBrands={diecastBrands}

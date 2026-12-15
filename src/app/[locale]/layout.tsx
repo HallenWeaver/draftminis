@@ -4,6 +4,7 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { notFound } from "next/navigation";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
+import { SiteChrome } from "@/components/site-chrome";
 import { routing } from "@/i18n/routing";
 import { siteConfig } from "@/lib/site-config";
 import { absoluteUrl } from "@/lib/metadata";
@@ -56,11 +57,9 @@ export default async function LocaleLayout({
 
   return (
     <NextIntlClientProvider messages={messages}>
-      <Header />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <SiteChrome header={<Header />} footer={<Footer />}>
         {children}
-      </main>
-      <Footer />
+      </SiteChrome>
     </NextIntlClientProvider>
   );
 }

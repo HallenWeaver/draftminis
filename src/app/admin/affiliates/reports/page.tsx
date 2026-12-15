@@ -59,7 +59,7 @@ export default async function AdminAffiliatesReportsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="font-heading text-2xl font-bold">Affiliate reports</h1>
+        <h1 className="font-heading text-2xl font-medium">Affiliate reports</h1>
         <SyncClicksButton />
       </div>
 

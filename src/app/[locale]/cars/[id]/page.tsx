@@ -6,8 +6,6 @@ import { getCarWithPhotos } from "@/lib/cars";
 import { formatComposedColor } from "@/lib/car-colors";
 import type { AppLocale } from "@/i18n/routing";
 import { buildShareMetadata } from "@/lib/metadata";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PhotoLightbox } from "@/components/photo-lightbox";
 import { MetaRow } from "@/components/meta-row";
 
@@ -93,19 +91,19 @@ export default async function CarDetailPage({
   }));
 
   return (
-    <article className="space-y-8">
+    <article className="flex flex-col gap-8 lg:h-[calc(100dvh-323px)] lg:min-h-0 lg:gap-6 lg:overflow-hidden">
       <Link
         href="/collection"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-primary"
+        className="inline-flex shrink-0 items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-primary-ink"
       >
         <ChevronLeft className="h-4 w-4" />
         {t("back")}
       </Link>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_340px] lg:items-start">
-        <section className="space-y-4">
+      <div className="grid min-h-0 flex-1 gap-8 lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-stretch">
+        <section className="order-1 min-h-0 lg:order-2">
           {galleryPhotos.length > 0 ? (
-            <PhotoLightbox photos={galleryPhotos} />
+            <PhotoLightbox photos={galleryPhotos} layout="hero" />
           ) : (
             <div className="flex aspect-square max-w-md items-center justify-center rounded-[var(--radius)] border border-dashed border-border bg-secondary/50">
               <Car className="h-16 w-16 text-muted-foreground/40" />
@@ -113,46 +111,42 @@ export default async function CarDetailPage({
           )}
         </section>
 
-        <Card className="lg:sticky lg:top-24">
-          <CardHeader className="text-left">
-            <Badge variant="secondary" className="w-fit">
-              {car.diecastBrand}
-            </Badge>
-            <CardTitle className="text-2xl">
-              {car.make} {car.model}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4 text-left">
-            {metaRows.length > 0 && (
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4">
-                {metaRows.map((row) => (
-                  <MetaRow key={row.label} label={row.label} value={row.value} />
+        <div className="order-2 min-h-0 overflow-y-auto lg:order-1">
+          <p className="text-sm text-muted-foreground">{car.diecastBrand}</p>
+          <h1 className="mt-1 font-heading text-3xl font-medium">
+            {car.make} {car.model}
+          </h1>
+          {metaRows.length > 0 && (
+            <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-4">
+              {metaRows.map((row) => (
+                <MetaRow key={row.label} label={row.label} value={row.value} />
+              ))}
+            </dl>
+          )}
+          {car.notes && (
+            <p className="mt-6 text-sm text-muted-foreground">{car.notes}</p>
+          )}
+          {car.groups && car.groups.length > 0 && (
+            <div className="mt-6">
+              <p className="mb-2 text-sm font-medium">{t("collectionGroups")}</p>
+              <div className="flex flex-col gap-2">
+                {car.groups.map((g) => (
+                  <Link
+                    key={g.id}
+                    href={`/groups/${g.id}`}
+                    className="text-sm text-foreground transition-colors hover:text-primary-ink"
+                  >
+                    {g.name}
+                    <span className="text-muted-foreground">
+                      {" "}
+                      · {tGroup.has(g.groupType) ? tGroup(g.groupType) : g.groupType}
+                    </span>
+                  </Link>
                 ))}
-              </dl>
-            )}
-            {car.notes && (
-              <p className="text-sm text-muted-foreground">{car.notes}</p>
-            )}
-            {car.groups && car.groups.length > 0 && (
-              <div>
-                <p className="mb-2 text-sm font-medium">{t("collectionGroups")}</p>
-                <div className="flex flex-wrap gap-2">
-                  {car.groups.map((g) => (
-                    <Link key={g.id} href={`/groups/${g.id}`}>
-                      <Badge variant="outline" className="hover:border-primary">
-                        {g.name} (
-                        {tGroup.has(g.groupType)
-                          ? tGroup(g.groupType)
-                          : g.groupType}
-                        )
-                      </Badge>
-                    </Link>
-                  ))}
-                </div>
               </div>
-            )}
-          </CardContent>
-        </Card>
+            </div>
+          )}
+        </div>
       </div>
     </article>
   );

@@ -107,7 +107,7 @@ export function AdminPhotoUpload({
   return (
     <div className="space-y-4">
       {error && <p className="text-sm text-red-500">{error}</p>}
-      <label className="flex min-h-11 w-full cursor-pointer items-center justify-center rounded border border-dashed border-border px-4 py-3 text-sm hover:border-primary">
+      <label className="flex min-h-11 w-full cursor-pointer items-center justify-center rounded border border-dashed border-border px-4 py-3 text-sm hover:border-foreground/30">
         {uploadProgress
           ? `Uploading ${uploadProgress.current} of ${uploadProgress.total}…`
           : "Upload photos"}

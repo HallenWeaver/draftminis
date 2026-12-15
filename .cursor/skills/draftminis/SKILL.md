@@ -31,6 +31,7 @@ The always-on rule `.cursor/rules/draftminis-project.mdc` also points agents her
 - Public UI changes → update `messages/pt.json` and `messages/en.json`.
 - Schema changes → `src/lib/db/migrate.ts` (idempotent) + `schema.ts` + seed if lookup data.
 - Deploy is automatic on push to `main`; verify `npm ci` locally if adding deps.
+- Public UI that looks generic or AI-generated → [unslop](../unslop/SKILL.md). Use real collection photos. Do not generate miniatures.
 
 ## Non-negotiables
 

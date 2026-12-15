@@ -1,17 +1,20 @@
 {
   "site": {
-    "tagline": "Coleção de diecast"
+    "tagline": "Catálogo pessoal da coleção de diecast DraftMinis."
   },
   "nav": {
     "localePt": "PT",
     "localeEn": "EN",
     "switchLocale": "Mudar idioma",
     "collection": "Coleção",
-    "affiliates": "Afiliados"
+    "affiliates": "Afiliados",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu"
   },
   "landing": {
-    "tagline": "Coleção de diecast e recomendações para colecionadores",
-    "supporting": "Explore a coleção DraftMinis ou veja produtos selecionados com links de afiliado.",
+    "tagline": "Cada miniatura desta coleção, com marca, cor e fotos",
+    "supporting": "Veja os carros, packs e sets. As indicações de afiliados ficam numa página à parte.",
+    "showcase": "Da coleção",
     "ctaCollection": "Ver coleção",
     "ctaAffiliates": "Produtos afiliados"
   },
@@ -26,6 +29,7 @@
     "browseGroups": "Packs e Sets",
     "searchTitle": "Buscar na coleção",
     "search": "Buscar",
+    "closeSearch": "Fechar busca",
     "clearAll": "Limpar tudo",
     "fullCatalog": "Catálogo completo",
     "results": "{count} resultado(s)",
@@ -54,7 +58,7 @@
   "empty": {
     "browsePrompt": "Use Buscar para ver o catálogo completo ou refine com filtros.",
     "exploreTitle": "Explore a coleção",
-    "exploreDescription": "Clique em Buscar para ver o catálogo completo ou refine com os filtros acima.",
+    "exploreDescription": "Abra Buscar para ver o catálogo completo ou refine os resultados com filtros.",
     "noResultsTitle": "Nenhum resultado",
     "noResultsDescription": "Tente ajustar ou remover alguns filtros para ampliar a busca."
   },
@@ -74,7 +78,9 @@
     "noCarsInGroup": "Nenhum carro vinculado a este grupo.",
     "releaseYearGroup": "Ano de lançamento",
     "notFoundCar": "Carro não encontrado",
-    "notFoundGroup": "Grupo não encontrado"
+    "notFoundGroup": "Grupo não encontrado",
+    "previousPhotos": "Fotos anteriores",
+    "nextPhotos": "Próximas fotos"
   },
   "footer": {
     "tagline": "Coleção de diecast",

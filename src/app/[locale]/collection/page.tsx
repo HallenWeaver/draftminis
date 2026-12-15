@@ -18,14 +18,14 @@ export default async function CollectionPage({ params }: Props) {
 
   return (
     <div>
-      <section className="hero-gradient -mx-4 mb-10 rounded-[var(--radius)] px-4 py-8 text-center sm:py-10">
-        <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
+      <header className="mb-10 max-w-2xl">
+        <h1 className="font-heading text-3xl font-medium sm:text-4xl">
           {t("title")}
         </h1>
-        <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground sm:text-base">
+        <p className="mt-2 text-sm text-muted-foreground sm:text-base">
           {t("subtitle")}
         </p>
-      </section>
+      </header>
       <HomePage />
     </div>
   );

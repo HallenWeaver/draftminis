@@ -26,7 +26,7 @@ export function ThemeToggle() {
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
       className={cn(
         "rounded-md p-2 text-foreground transition-colors",
-        "hover:bg-secondary hover:text-primary",
+        "hover:bg-secondary hover:text-primary-ink",
       )}
       aria-label="Toggle theme"
     >

@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "./db";
 import { photos } from "./db/schema";
 import type { Photo } from "./db/schema";
@@ -38,6 +38,21 @@ export function photoWithUrls(photo: Photo) {
       ? storage.getUrl(photo.thumbnailKey)
       : null,
   };
+}
+
+/** A bounded random sample of thumbnail URLs for the landing reels. */
+export async function getReelPhotoUrls(limit = 18): Promise<string[]> {
+  const rows = await db
+    .select({
+      thumbnailKey: photos.thumbnailKey,
+      storageKey: photos.storageKey,
+    })
+    .from(photos)
+    .orderBy(sql`RANDOM()`)
+    .limit(limit);
+
+  const storage = getStorage();
+  return rows.map((row) => storage.getUrl(row.thumbnailKey ?? row.storageKey));
 }
 
 /** Lowest sortOrder photo per car id. */

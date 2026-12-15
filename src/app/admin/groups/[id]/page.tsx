@@ -33,7 +33,7 @@ export default async function EditGroupPage({
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Edit {group.name}</h1>
+        <h1 className="text-2xl font-medium">Edit {group.name}</h1>
         <AdminDeleteButton
           confirm="Delete this group? Cars will not be deleted."
           endpoint={`/api/groups/${groupId}`}
@@ -53,7 +53,7 @@ export default async function EditGroupPage({
         }}
       />
       <section>
-        <h2 className="mb-4 font-semibold">Member cars</h2>
+        <h2 className="mb-4 font-medium">Member cars</h2>
         <AdminGroupMembers
           groupId={groupId}
           members={group.cars.map((c) => ({
@@ -65,7 +65,7 @@ export default async function EditGroupPage({
         />
       </section>
       <section>
-        <h2 className="mb-4 font-semibold">Photos</h2>
+        <h2 className="mb-4 font-medium">Photos</h2>
         <AdminPhotoUpload
           entity="groups"
           entityId={groupId}

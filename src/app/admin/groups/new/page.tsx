@@ -11,7 +11,7 @@ export default async function NewGroupPage() {
   const diecastBrands = await listDiecastBrandNames();
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-bold">Add collection group</h1>
+      <h1 className="mb-6 text-2xl font-medium">Add collection group</h1>
       <AdminGroupForm diecastBrands={diecastBrands} />
     </div>
   );

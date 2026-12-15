@@ -23,7 +23,7 @@ export default async function AdminGroupsPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="font-heading text-2xl font-bold">Collection groups</h1>
+        <h1 className="font-heading text-2xl font-medium">Collection groups</h1>
         <Link
           href="/admin/groups/new"
           className={cn(buttonVariants({ size: "sm" }))}

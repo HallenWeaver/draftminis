@@ -3,7 +3,6 @@
 import { Flag, Package, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
@@ -74,7 +73,8 @@ export function AffiliateProductCard({
       className={`card-hover relative rounded-[var(--radius)] border border-border bg-card ${
         open ? "z-20 overflow-visible" : "overflow-hidden"
       }`}
-    >      <a
+    >
+      <a
         href={`/api/affiliate/out/${product.id}`}
         target="_blank"
         rel="noopener noreferrer sponsored"
@@ -85,7 +85,7 @@ export function AffiliateProductCard({
             <img
               src={product.imageUrl}
               alt={product.title}
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              className="h-full w-full object-cover"
               loading="lazy"
             />
           ) : (
@@ -95,25 +95,23 @@ export function AffiliateProductCard({
             </div>
           )}
           {pct != null && (
-            <span className="absolute right-2 top-2 rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
-              -{pct}%
+            <span className="absolute right-2 top-2 bg-background px-1.5 py-0.5 text-xs tabular-nums text-foreground">
+              −{pct}%
             </span>
           )}
         </div>
         <div className="space-y-2 p-3 pb-10">
-          <div className="flex flex-wrap gap-1">
-            {product.platformName && (
-              <Badge variant="secondary" className="max-w-full truncate">
-                {product.platformName}
-              </Badge>
-            )}
-            {product.category && (
-              <Badge variant="outline" className="max-w-full truncate">
-                {t(`categories.${product.category}`)}
-              </Badge>
-            )}
-          </div>
-          <p className="font-heading font-semibold leading-tight text-card-foreground line-clamp-2">
+          {(product.platformName || product.category) && (
+            <p className="truncate text-xs text-muted-foreground">
+              {[
+                product.platformName,
+                product.category ? t(`categories.${product.category}`) : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          )}
+          <p className="font-heading font-medium leading-tight text-card-foreground line-clamp-2">
             {product.title}
           </p>
           {sale && (

@@ -11,7 +11,7 @@ export async function Footer() {
       <div className="mx-auto max-w-6xl px-4 py-10">
         <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:justify-between sm:text-left">
           <div>
-            <p className="font-heading text-lg font-semibold">{siteConfig.name}</p>
+            <p className="font-brand text-lg">Draft Minis</p>
             <p className="mt-1 text-sm text-muted-foreground">{t("tagline")}</p>
             <CollectionStats />
             <p className="mt-3 text-xs text-muted-foreground">
@@ -23,7 +23,7 @@ export async function Footer() {
               href={siteConfig.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary"
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary-ink"
             >
               <InstagramIcon />
               Instagram
@@ -32,7 +32,7 @@ export async function Footer() {
               href={siteConfig.youtubeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary"
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary-ink"
             >
               <YoutubeIcon />
               YouTube

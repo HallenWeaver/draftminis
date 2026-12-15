@@ -18,7 +18,7 @@ export default async function AdminAffiliatesSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-heading text-2xl font-bold">Affiliate settings</h1>
+      <h1 className="font-heading text-2xl font-medium">Affiliate settings</h1>
 
       <Card>
         <CardHeader>

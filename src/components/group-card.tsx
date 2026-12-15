@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { Package } from "lucide-react";
 import type { GroupType } from "@/lib/db/schema";
 import { Link } from "@/i18n/navigation";
-import { Badge } from "@/components/ui/badge";
 
 export interface GroupCardData {
   id: number;
@@ -35,7 +34,7 @@ export function GroupCard({ group }: { group: GroupCardData }) {
             src={thumb}
             alt={group.name}
             fill
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            className="object-cover"
             sizes="(max-width: 768px) 50vw, 25vw"
             unoptimized
           />
@@ -45,16 +44,17 @@ export function GroupCard({ group }: { group: GroupCardData }) {
             <span className="text-xs">{tCard("noPhoto")}</span>
           </div>
         )}
-        <Badge className="absolute left-2 top-2">{typeLabel}</Badge>
       </div>
       <div className="space-y-2 p-3">
-        <p className="text-xs text-muted-foreground">{group.diecastBrand}</p>
-        <p className="font-heading font-semibold leading-tight text-card-foreground">
+        <p className="truncate text-xs text-muted-foreground">
+          {group.diecastBrand}
+        </p>
+        <p className="font-heading font-medium leading-tight text-card-foreground">
           {group.name}
         </p>
-        {group.releaseYear && (
-          <p className="text-xs text-muted-foreground">{group.releaseYear}</p>
-        )}
+        <p className="text-xs text-muted-foreground">
+          {[typeLabel, group.releaseYear].filter(Boolean).join(" · ")}
+        </p>
       </div>
     </Link>
   );

@@ -5,7 +5,6 @@ import { Link } from "@/i18n/navigation";
 import { getGroupWithDetails } from "@/lib/groups";
 import { buildShareMetadata } from "@/lib/metadata";
 import { CarCard } from "@/components/car-card";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PhotoLightbox } from "@/components/photo-lightbox";
 import { MetaRow } from "@/components/meta-row";
@@ -71,7 +70,7 @@ export default async function GroupDetailPage({
     <article className="space-y-8">
       <Link
         href="/collection"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-primary"
+        className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-primary-ink"
       >
         <ChevronLeft className="h-4 w-4" />
         {t("back")}
@@ -88,7 +87,7 @@ export default async function GroupDetailPage({
           )}
 
           <section>
-            <h2 className="font-heading mb-4 text-xl font-semibold">
+            <h2 className="font-heading mb-4 text-xl font-medium">
               {t("carsInGroup")}
             </h2>
             {group.cars.length > 0 ? (
@@ -105,12 +104,13 @@ export default async function GroupDetailPage({
 
         <Card className="lg:sticky lg:top-24">
           <CardHeader className="text-left">
-            <Badge className="w-fit">
-              {tGroup.has(group.groupType)
+            <p className="text-sm text-muted-foreground">
+              {(tGroup.has(group.groupType)
                 ? tGroup(group.groupType)
-                : group.groupType}
-            </Badge>
-            <p className="text-sm text-muted-foreground">{group.diecastBrand}</p>
+                : group.groupType) +
+                " · " +
+                group.diecastBrand}
+            </p>
             <CardTitle className="text-2xl">{group.name}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-left">

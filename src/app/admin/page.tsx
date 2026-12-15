@@ -30,11 +30,11 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-heading text-2xl font-bold">Dashboard</h1>
+      <h1 className="font-heading text-2xl font-medium">Dashboard</h1>
       <div className="grid gap-4 sm:grid-cols-2">
         <Card className="border-primary/20">
           <CardHeader>
-            <CardTitle className="text-3xl font-bold">{carCount}</CardTitle>
+            <CardTitle className="text-3xl font-medium">{carCount}</CardTitle>
             <p className="text-sm text-muted-foreground">Cars</p>
           </CardHeader>
           <CardContent>
@@ -48,7 +48,7 @@ export default async function AdminDashboardPage() {
         </Card>
         <Card className="border-primary/20">
           <CardHeader>
-            <CardTitle className="text-3xl font-bold">{groupCount}</CardTitle>
+            <CardTitle className="text-3xl font-medium">{groupCount}</CardTitle>
             <p className="text-sm text-muted-foreground">Collection groups</p>
           </CardHeader>
           <CardContent>

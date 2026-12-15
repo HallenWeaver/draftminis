@@ -72,7 +72,7 @@ export default async function AffiliateDetailPage({
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
       <Link
         href="/afiliados"
-        className="inline-flex items-center text-sm text-muted-foreground hover:text-primary"
+        className="inline-flex items-center text-sm text-muted-foreground transition-colors hover:text-primary-ink"
       >
         <ChevronLeft className="mr-1 h-4 w-4" />
         {t("back")}
@@ -92,8 +92,8 @@ export default async function AffiliateDetailPage({
             </div>
           )}
           {pct != null && (
-            <span className="absolute right-3 top-3 rounded-md bg-primary px-2.5 py-1 text-sm font-semibold text-primary-foreground">
-              -{pct}%
+            <span className="absolute right-3 top-3 bg-background px-1.5 py-0.5 text-sm tabular-nums text-foreground">
+              −{pct}%
             </span>
           )}
         </div>

@@ -1,15 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Shuffle, X } from "lucide-react";
+import { Search, Shuffle, X } from "lucide-react";
 import { CarCard, type CarCardData } from "./car-card";
 import { GroupCard, type GroupCardData } from "./group-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Field } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CardSkeleton } from "@/components/ui/skeleton";
 import { BrowsePrompt, EmptyState } from "@/components/ui/empty-state";
@@ -41,6 +40,8 @@ export function HomePage() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchCloseRef = useRef<HTMLButtonElement>(null);
   const [facets, setFacets] = useState<{
     diecastBrands?: string[];
     makes?: string[];
@@ -95,6 +96,21 @@ export function HomePage() {
       .then(setFacets);
   }, [mode]);
 
+  useEffect(() => {
+    if (!searchOpen) return;
+    searchCloseRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSearchOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [searchOpen]);
+
   const runSearch = useCallback(
     async (p = 1, filterOverride?: Record<string, string>) => {
       setLoading(true);
@@ -117,6 +133,7 @@ export function HomePage() {
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
+    setSearchOpen(false);
     runSearch(1);
   };
 
@@ -162,9 +179,42 @@ export function HomePage() {
 
   return (
     <div className="space-y-12">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-[var(--radius)] border border-border bg-secondary p-1">
+          <button
+            type="button"
+            onClick={() => switchMode("cars")}
+            className={cn(
+              "rounded-[calc(var(--radius)-2px)] px-4 py-2 text-sm font-medium transition-colors",
+              mode === "cars"
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {t("browseCars")}
+          </button>
+          <button
+            type="button"
+            onClick={() => switchMode("groups")}
+            className={cn(
+              "rounded-[calc(var(--radius)-2px)] px-4 py-2 text-sm font-medium transition-colors",
+              mode === "groups"
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {t("browseGroups")}
+          </button>
+        </div>
+        <Button type="button" onClick={() => setSearchOpen(true)}>
+          <Search className="h-4 w-4" />
+          {t("search")}
+        </Button>
+      </div>
+
       <section>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-heading text-xl font-semibold">{t("featured")}</h2>
+          <h2 className="font-heading text-xl font-medium">{t("featured")}</h2>
           <Button
             type="button"
             variant="ghost"
@@ -191,42 +241,43 @@ export function HomePage() {
       </section>
 
       <section className="space-y-6">
-        <div className="inline-flex rounded-[var(--radius)] border border-border bg-secondary p-1">
-          <button
-            type="button"
-            onClick={() => switchMode("cars")}
-            className={cn(
-              "rounded-[calc(var(--radius)-2px)] px-4 py-2 text-sm font-medium transition-colors",
-              mode === "cars"
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {t("browseCars")}
-          </button>
-          <button
-            type="button"
-            onClick={() => switchMode("groups")}
-            className={cn(
-              "rounded-[calc(var(--radius)-2px)] px-4 py-2 text-sm font-medium transition-colors",
-              mode === "groups"
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {t("browseGroups")}
-          </button>
-        </div>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("searchTitle")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form
-              onSubmit={onSubmit}
-              className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-            >
+        {searchOpen && (
+          <div className="fixed inset-0 z-[60]">
+            <button
+              type="button"
+              className="absolute inset-0 bg-black/70"
+              aria-label={t("closeSearch")}
+              onClick={() => setSearchOpen(false)}
+            />
+            <div className="pointer-events-none absolute inset-0 overflow-y-auto">
+              <div className="flex min-h-full items-start justify-center px-4 py-8 sm:items-center">
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="collection-search-title"
+                  className="pointer-events-auto w-full max-w-5xl rounded-[var(--radius)] border border-border bg-background p-6"
+                >
+                  <div className="mb-6 flex items-center justify-between gap-4">
+                    <h2
+                      id="collection-search-title"
+                      className="font-heading text-xl font-medium"
+                    >
+                      {t("searchTitle")}
+                    </h2>
+                    <button
+                      ref={searchCloseRef}
+                      type="button"
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius)] text-foreground transition-colors hover:bg-secondary"
+                      onClick={() => setSearchOpen(false)}
+                    >
+                      <X size={22} />
+                      <span className="sr-only">{t("closeSearch")}</span>
+                    </button>
+                  </div>
+                  <form
+                    onSubmit={onSubmit}
+                    className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                  >
               <Field label={tFilters("diecast_brand")}>
                 <Select
                   value={filters.diecast_brand ?? ""}
@@ -370,14 +421,17 @@ export function HomePage() {
                 </>
               )}
 
-              <div className="flex items-end sm:col-span-2 lg:col-span-3">
-                <Button type="submit" disabled={loading} className="sm:w-auto">
-                  {loading ? t("searching") : t("search")}
-                </Button>
+                  <div className="flex items-end sm:col-span-2 lg:col-span-3">
+                    <Button type="submit" disabled={loading} className="sm:w-auto">
+                      {loading ? t("searching") : t("search")}
+                    </Button>
+                  </div>
+                  </form>
+                </div>
               </div>
-            </form>
-          </CardContent>
-        </Card>
+            </div>
+          </div>
+        )}
 
         {submitted && activeFilterEntries.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">

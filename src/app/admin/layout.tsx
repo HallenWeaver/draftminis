@@ -39,7 +39,7 @@ export default async function AdminLayout({
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    "inline-flex min-h-11 shrink-0 items-center rounded-[calc(var(--radius)-2px)] px-4 py-2.5 text-sm transition-colors hover:bg-secondary hover:text-primary",
+                    "inline-flex min-h-11 shrink-0 items-center rounded-[calc(var(--radius)-2px)] px-4 py-2.5 text-sm transition-colors hover:bg-secondary hover:text-primary-ink",
                     !link.mobileNav && "hidden md:inline-flex",
                   )}
                 >

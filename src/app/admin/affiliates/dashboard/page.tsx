@@ -31,7 +31,7 @@ export default async function AdminAffiliatesDashboardPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="font-heading text-2xl font-bold">Affiliate dashboard</h1>
+        <h1 className="font-heading text-2xl font-medium">Affiliate dashboard</h1>
         <div className="flex flex-wrap gap-2">
           <SyncClicksButton />
           <Link
@@ -55,7 +55,7 @@ export default async function AdminAffiliatesDashboardPage() {
             <CardTitle>Total clicks</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold">{totalClicks}</p>
+            <p className="text-3xl font-medium">{totalClicks}</p>
             <p className="mt-1 text-xs text-muted-foreground">
               Live from outbound redirects
             </p>
@@ -66,7 +66,7 @@ export default async function AdminAffiliatesDashboardPage() {
             <CardTitle>Pending submissions</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold">{pendingCount}</p>
+            <p className="text-3xl font-medium">{pendingCount}</p>
             <Link
               href="/admin/affiliates?status=pending"
               className="mt-1 block text-xs text-primary hover:underline"
